@@ -2,6 +2,7 @@
 	import { cloneAnalysis, recalculateSection } from '$lib/analyze';
 	import { tasks } from '$lib/definitions';
 	import type { CountAnalysis } from '$lib/types';
+	import Total from '$lib/components/Count/Total.svelte';
 
 	type Props = {
 		analysis: CountAnalysis | undefined;
@@ -10,6 +11,7 @@
 		selectedQuarter: string;
 		scheduleName: string;
 		scheduleTwoName: string;
+		isSecondSchedule: boolean;
 	};
 
 	let {
@@ -18,7 +20,8 @@
 		selectedQuarter,
 		comparisonAnalysis,
 		scheduleName,
-		scheduleTwoName
+		scheduleTwoName,
+		isSecondSchedule
 	}: Props = $props();
 
 	let taskWeights = $state(
@@ -80,12 +83,15 @@
 		taskWeights = Object.fromEntries(tasks.map((task) => [task.name, task.taskType.weight]));
 	}
 
-	let isComparing = $derived(
-		analysis &&
-			analysis.total.hours > 0 &&
-			comparisonAnalysis &&
-			comparisonAnalysis?.total.hours > 0
-	);
+	let isComparing = $derived.by(() => {
+		if (!analysis || !comparisonAnalysis) return false;
+		if (!analysis.total.weightedShift || !comparisonAnalysis.total.weightedShift) return false;
+		return true;
+	});
+
+	let totalShifts = $derived(adjustedAnalysis?.total.weightedShift ?? 0);
+	let comparisonTotalShifts = $derived(adjustedComparisonAnalysis?.total?.weightedShift ?? 0);
+	let differenceDays = $derived(comparisonTotalShifts - totalShifts);
 </script>
 
 <div class="card card-lg">
@@ -93,7 +99,7 @@
 		<h2 class="card-title mx-golden-lg mt-golden-xl">{selectedYear} - {selectedQuarter}</h2>
 	{/if}
 
-	{#if scheduleTwoName}
+	{#if isSecondSchedule}
 		<div class="flex items-center gap-golden-lg mx-golden-lg mt-golden-xl">
 			<div class="flex items-center gap-golden-sm">
 				{scheduleName}:
@@ -125,8 +131,8 @@
 		Adjusted comparison: {JSON.stringify(adjustedComparisonAnalysis?.byTask, null, 2)}
 		combined task: {JSON.stringify(combinedTasks, null, 2)}
 		</pre> -->
-
 		<!-- <pre>{JSON.stringify(combinedTasks, null, 2)}</pre> -->
+
 		{#each combinedTasks as { taskName, displayName, item, comparisonItem }, i (taskName)}
 			{@const percent = maxShift ? ((item?.shift ?? 0) / maxShift) * 100 : 0}
 			{@const comparisonPercent = maxShift ? ((comparisonItem?.shift ?? 0) / maxShift) * 100 : 0}
@@ -206,16 +212,16 @@
 
 					<span class="text-xs font-semibold text-base-content/50">shifts</span>
 
-					{#if isComparing}
-						{#if comparisonItem && item}
-							{#if comparisonItem.weightedShift !== item.weightedShift}
-								{@const positive = comparisonItem.weightedShift - item.weightedShift > 0 ? '+' : ''}
-								<hr class="text-base-300 ml-golden-lg" />
-								<div class={`${positive ? 'text-primary' : 'text-red-800/80'}`}>
-									{positive}{Math.round((comparisonItem.weightedShift - item.weightedShift) * 100) /
-										100}
-								</div>
-							{/if}
+					<!-- only show if has both schedules, but individual tasks can be undefined -->
+					{#if adjustedAnalysis && adjustedComparisonAnalysis}
+						{#if comparisonItem?.weightedShift !== item?.weightedShift}
+							{@const shift = item?.weightedShift ?? 0}
+							{@const comparisonShift = comparisonItem?.weightedShift ?? 0}
+							{@const positive = comparisonShift - shift > 0 ? '+' : ''}
+							<hr class="text-base-300 ml-golden-lg" />
+							<div class={`${positive ? 'text-primary' : 'text-red-800/80'}`}>
+								{positive}{Math.round((comparisonShift - shift) * 100) / 100}
+							</div>
 						{/if}
 					{/if}
 
@@ -227,38 +233,10 @@
 			</div>
 		{/each}
 
-		<div
-			class="p-golden-lg bg-base-200 mt-golden-lg rounded-lg grid grid-cols-12 gap-y-golden-sm gap-x-golden-sm items-center"
-		>
-			{#snippet snippetTotalCount(title: string, totalDays: number, future: boolean)}
-				<div class="col-span-7 text-lg">{title}</div>
-				<div class="col-span-1"></div>
-				<div class="col-span-4 text-right whitespace-nowrap">
-					<span class="text-4xl">{totalDays.toFixed(1)}</span>
-					<!-- {#if future}
-						<span class="text-base-content/50"
-							>({differenceDays > 0 ? '+' : '-'}{differenceDays})</span
-						>
-					{/if} -->
-					<span class="text-xs font-semibold text-base-content/50">shifts</span>
-				</div>
-			{/snippet}
-
-			{#if adjustedAnalysis}
-				{@render snippetTotalCount(
-					'Total Number of Shifts After Calculation',
-					adjustedAnalysis.total.weightedShift,
-					false
-				)}
-			{/if}
-			<!-- {#if makeFutureTasks}
-				{@render snippetTotalCount('Total Hypothetical Shifts', futureTotalDays, true)}
-			{/if} -->
-		</div>
-
-		<!-- <div class="flex w-full">
+		<Total {totalShifts} {comparisonTotalShifts} {isComparing} {differenceDays} />
+	</div>
+</div>
+<!-- <div class="flex w-full">
 			<div class="flex-1"></div>
 			<button class="btn" onclick={resetWeights}>Reset Weights</button>
 		</div> -->
-	</div>
-</div>

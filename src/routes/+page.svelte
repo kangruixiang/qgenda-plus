@@ -11,7 +11,8 @@
 	const data = new FileHandlerState();
 	const data2 = new FileHandlerState();
 	let scheduleName = $state('Schedule 1');
-	let scheduleTwoName = $state('');
+	let scheduleTwoName = $state('Schedule 2');
+	let isSecondSchedule = $state(false);
 
 	let selectedYear = $state<string>('All');
 	let selectedQuarter = $state<string>('All');
@@ -40,6 +41,7 @@
 		{data2}
 		bind:scheduleName
 		bind:scheduleTwoName
+		bind:isSecondSchedule
 		refreshYear={() => selectedYear === 'All'}
 	/>
 
@@ -66,6 +68,7 @@
 			{selectedYear}
 			{scheduleName}
 			{scheduleTwoName}
+			{isSecondSchedule}
 			analysis={filteredAnalysis}
 			comparisonAnalysis={filteredComparisonAnalysis}
 		/>

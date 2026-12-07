@@ -6,6 +6,7 @@
 		data2: FileHandlerState;
 		scheduleName: string;
 		scheduleTwoName: string;
+		isSecondSchedule: boolean;
 		refreshYear: () => void;
 	};
 
@@ -14,6 +15,7 @@
 		data2,
 		scheduleName = $bindable(),
 		scheduleTwoName = $bindable(),
+		isSecondSchedule = $bindable(),
 		refreshYear
 	}: Props = $props();
 
@@ -55,6 +57,7 @@
 				onchange={(event) => {
 					data2.handleFile(event);
 					showFileNames = true;
+					isSecondSchedule = true;
 					if (selectedStaff) {
 						data2.analyzeStaff();
 						refreshYear();
