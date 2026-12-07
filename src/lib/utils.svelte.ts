@@ -1,13 +1,10 @@
 import dayjs from 'dayjs';
 import Papa from 'papaparse';
+import { analyzeTasks } from '$lib/analyze';
+import type { ScheduleRow } from '$lib/types';
 
 import { SvelteSet, SvelteMap, SvelteDate } from 'svelte/reactivity';
-
-export type ScheduleRow = {
-	'Schedule Date': string;
-	'Task Abbreviation': string;
-	'Staff Last Name': string;
-};
+import type { TaskAnalysis } from '$lib/types';
 
 export class FileHandlerState {
 	rows = $state<ScheduleRow[]>([]);
@@ -18,13 +15,12 @@ export class FileHandlerState {
 
 	months = $state<string[]>([]);
 	counts = new SvelteMap<string, number>([]);
-	totalCount = $state(0);
-	taskTotals = new SvelteMap<string, number>([]);
 
 	taskCounts: Record<string, number> = $state({});
 	taskObject = $state<{ task: string; count: number; multiplier: number }[]>([]);
 	futureTaskObject = $state<{ task: string; count: number; multiplier: number }[]>([]);
 	heatmapData = $state<{ task: string; month: Date; count: number }[]>([]);
+	analysisObject = $state<TaskAnalysis>();
 
 	handleFile = (event: Event) => {
 		const file = (event.target as HTMLInputElement).files?.[0];
@@ -43,6 +39,10 @@ export class FileHandlerState {
 				);
 			}
 		});
+	};
+
+	analyzeStaff = () => {
+		this.analysisObject = analyzeTasks(this.rows, this.selectedStaff);
 	};
 
 	/**
@@ -110,75 +110,6 @@ export class FileHandlerState {
 		} else {
 			this.counts.set(key, this.counts.get(key)! + (isHalfDay ? 0.5 : 1));
 		}
-	};
-
-	/**
-	// total counts for individual task for person
-	*/
-	getTaskTotals = () => {
-		for (const [key, count] of this.counts) {
-			const [task] = key.split('|');
-
-			this.taskTotals.set(task, (this.taskTotals.get(task) ?? 0) + count);
-		}
-	};
-
-	/**
-	// calculate total count for selected staff, including all of the tasks and all of the months. Used to calculate percentage
-	*/
-	getTotalCount = () => {
-		this.totalCount = Math.max(...this.taskObject.map((d) => d.count));
-	};
-
-	/**
-	// gets task multiplier
-	*/
-	getTaskMultiplier = (task: string) => {
-		const zeroTasks = new SvelteSet([
-			'CME',
-			'VAC',
-			'Admin',
-			'Triage',
-			'Night Pulm Attending',
-			'Consults/PPT Weekend',
-			'Travel'
-		]);
-
-		const CVHPTasks = new SvelteSet([
-			'ANES- CV ICU Att N',
-			'ANES- CV ICU Att N Wknd',
-			'ANES- HP ICU Hol N'
-		]);
-
-		const halfTasks = new SvelteSet(['Night MICU Attending', 'Procedures (room 9 MS PPT)']);
-
-		if (zeroTasks.has(task)) return 0;
-		if (halfTasks.has(task)) return 0.5;
-		if (CVHPTasks.has(task)) return 1.15;
-		return 1;
-	};
-
-	/**
-	// gets task data for selected staff.
-	*/
-	getTaskObject = () => {
-		// converts object to array of arrays and then map to array of objects and sort by count descending
-		this.taskObject = Object.entries(this.taskCounts)
-			.map(([task, count]) => ({
-				task,
-				count,
-				multiplier: this.getTaskMultiplier(task)
-			}))
-			.sort((a, b) => a.task.localeCompare(b.task));
-		this.futureTaskObject = this.taskObject.map((item) => ({ ...item }));
-		// b.count - a.count sort by count
-
-		// const total = data.reduce((sum, item) => sum + item.count, 0);
-
-		// this.taskObject = data.map((item) => ({
-		// 	...item,
-		// 	percent: (item.count / total) * 100
-		// }));
 	};
 
 	/**

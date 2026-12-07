@@ -5,8 +5,36 @@
 	import Heatmap from '$lib/components/Heatmap.svelte';
 	import Count from '$lib/components/Count.svelte';
 	import Instructions from '$lib/components/Instructions.svelte';
+	import TimeSelect from '$lib/components/TimeSelect.svelte';
 
 	const data = new FileHandlerState();
+
+	let selectedYear = $state<string>('All');
+	let selectedQuarter = $state<string>('All');
+
+	let filteredAnalysis = $derived.by(() => {
+		const analysis = data.analysisObject;
+
+		if (selectedYear === 'All') {
+			return analysis;
+		}
+
+		const yearData = analysis.years[selectedYear];
+
+		if (selectedQuarter === 'All') {
+			return {
+				total: yearData.total,
+				byTask: yearData.byTask
+			};
+		}
+
+		const quarterData = yearData.quarters[selectedQuarter];
+
+		return {
+			total: quarterData.total,
+			byTask: quarterData.byTask
+		};
+	});
 </script>
 
 <h1 class="pb-3 text-primary font-semibold">Qgenda Plus</h1>
@@ -22,7 +50,7 @@
 	{#if data.staffNames.length > 0}
 		<fieldset class="fieldset">
 			<legend class="fieldset-legend">Pick staff:</legend>
-			<select bind:value={data.selectedStaff} class="select" onchange={data.getTaskCounts}>
+			<select bind:value={data.selectedStaff} class="select" onchange={data.analyzeStaff}>
 				<option disabled selected>Name</option>
 				{#if data.staffNames.length > 0}
 					{#each data.staffNames as name (name)}
@@ -33,11 +61,15 @@
 		</fieldset>
 	{/if}
 
-	<hr class="text-base-content/70 mb-10" />
+	<div class="mt-golden-xl divider"></div>
 
 	{#if data.selectedStaff}
-		<Count {data} />
-		<Heatmap {data} />
+		<TimeSelect bind:selectedQuarter bind:selectedYear analysisObject={data.analysisObject} />
+
+		<Count {selectedQuarter} {selectedYear} analysis={filteredAnalysis} />
+		<!-- <Heatmap {data} /> -->
+		<!-- <pre>
+		{JSON.stringify(filteredAnalysis, null, 2)}</pre> -->
 	{/if}
 </div>
 

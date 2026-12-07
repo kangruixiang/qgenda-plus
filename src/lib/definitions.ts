@@ -1,0 +1,435 @@
+import type { Task } from '$lib/types';
+
+export const tasks: Task[] = [
+	{
+		name: 'Admin',
+		displayName: 'Admin',
+		taskType: {
+			name: 'Admin',
+			weight: 0.0,
+			hours: 12
+		}
+	},
+	{
+		name: 'ANES- CV ICU Att D',
+		displayName: 'CVICU',
+		taskType: {
+			name: 'ICU - Others',
+			weight: 1.0,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'ASC',
+		displayName: 'Clinic - Alleghany',
+		taskType: {
+			name: 'Clinic',
+			weight: 1.0,
+			hours: 10
+		}
+	},
+	{
+		name: 'BEAC',
+		displayName: 'BEAC',
+		taskType: {
+			name: 'BEAC',
+			weight: 0.4,
+			hours: 12
+		}
+	},
+	{
+		name: 'CF Attending',
+		displayName: 'CF Attending',
+		taskType: {
+			name: 'MISC',
+			weight: 0,
+			hours: 12
+		}
+	},
+	{
+		name: 'CF Clinic',
+		displayName: 'Clinic - Charlois CF',
+		taskType: {
+			name: 'Clinic',
+			weight: 1,
+			hours: 10
+		}
+	},
+	{
+		name: 'Charlois Pulmonary Clinic',
+		displayName: 'Clinic - Charlois',
+		taskType: {
+			name: 'Clinic',
+			weight: 1,
+			hours: 10
+		}
+	},
+	{
+		name: 'CME',
+		displayName: 'CME',
+		taskType: {
+			name: 'Admin',
+			weight: 0,
+			hours: 0
+		}
+	},
+	{
+		name: 'Consults/PPT',
+		displayName: 'Consults',
+		taskType: {
+			name: 'Consult',
+			weight: 1,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'CTICU', // TODO
+		displayName: 'CTICU',
+		taskType: {
+			name: 'ICU - Others',
+			weight: 1,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'DMC', // TODO
+		displayName: 'Clinic - Davie',
+		taskType: {
+			name: 'Clinic',
+			weight: 1,
+			hours: 10
+		}
+	},
+	{
+		name: 'DMC Sleep', // TODO
+		displayName: 'Clinic - Davie Sleep',
+		taskType: {
+			name: 'Clinic',
+			weight: 1,
+			hours: 10
+		}
+	},
+	{
+		name: 'Faculty CPET Reader', // TODO
+		displayName: 'CPET',
+		taskType: {
+			name: 'MISC',
+			weight: 0,
+			hours: 12
+		}
+	},
+	{
+		name: 'Faculty PFT Reader',
+		displayName: 'PFT',
+		taskType: {
+			name: 'PFT',
+			weight: 1 / 5,
+			hours: 12
+		}
+	},
+	{
+		name: 'FCC-faculty',
+		displayName: 'Clinic - Fellow',
+		taskType: {
+			name: 'Clinic',
+			weight: 1,
+			hours: 12
+		}
+	},
+	{
+		name: 'HP After Hours Pulm Call',
+		displayName: 'HP Pulmonary Night Call',
+		taskType: {
+			name: 'MISC',
+			weight: 0,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'HP Hospital ICU',
+		displayName: 'MICU HPMC',
+		taskType: {
+			name: 'MICU',
+			weight: 0.9,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'HP Hospital ICU Day 1- PCCM', // TODO
+		displayName: 'MICU -HPMC',
+		taskType: {
+			name: 'MICU',
+			weight: 0.9,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'HP Hospital ICU Day 2- PCCM', // TODO
+		displayName: 'MICU - HPMC',
+		taskType: {
+			name: 'MICU',
+			weight: 0.9,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'HP Hospital ICU Night', // TODO
+		displayName: 'NIGHT MICU - HPMC',
+		taskType: {
+			name: 'MICU Night',
+			weight: 1.25,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'HP Hospital ICU Night - PCCM', // TODO
+		displayName: 'NIGHT MICU - HPMC',
+		taskType: {
+			name: 'MICU Night',
+			weight: 1.25,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'HP Procedures',
+		displayName: 'PPT - HP',
+		taskType: {
+			name: 'Procedures',
+			weight: 1,
+			hours: 12
+		}
+	},
+	{
+		name: 'HP Pulmonary Consults',
+		displayName: 'Consult - HP',
+		taskType: {
+			name: 'Consult',
+			weight: 0.5,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'HP-CC',
+		displayName: 'Clinic - HP CC', //TODO
+		taskType: {
+			name: 'Clinic',
+			weight: 1,
+			hours: 10
+		}
+	},
+	{
+		name: 'Irving Park Clinic',
+		displayName: 'Clinic - Irving Park',
+		taskType: {
+			name: 'Clinic',
+			weight: 1,
+			hours: 10
+		}
+	},
+	{
+		name: 'Lex',
+		displayName: 'Clinic - Lex',
+		taskType: {
+			name: 'Clinic',
+			weight: 1,
+			hours: 10
+		}
+	},
+	{
+		name: 'Lex ICU',
+		displayName: 'MICU - Lex',
+		taskType: {
+			name: 'MICU',
+			weight: 0.9,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'MICU 0',
+		displayName: 'MICU O',
+		taskType: {
+			name: 'MICU',
+			weight: 0.9,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'MICU A',
+		displayName: 'MICU A',
+		taskType: {
+			name: 'MICU',
+			weight: 0.9,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'MICU B',
+		displayName: 'MICU B',
+		taskType: {
+			name: 'MICU',
+			weight: 0.9,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'MICU C',
+		displayName: 'MICU C',
+		taskType: {
+			name: 'MICU',
+			weight: 0.9,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'NICU',
+		displayName: 'NICU',
+		taskType: {
+			name: 'ICU - Others',
+			weight: 1,
+			hours: 12
+		}
+	},
+	{
+		name: 'Night MICU Attending',
+		displayName: 'Night MICU',
+		taskType: {
+			name: 'MICU Night',
+			weight: 0.6,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'Night Pulm Attending',
+		displayName: 'Night Pulm',
+		taskType: {
+			name: 'MISC',
+			weight: 0,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'PERT',
+		displayName: 'PERT',
+		taskType: {
+			name: 'MISC',
+			weight: 0,
+			hours: 12
+		}
+	},
+	{
+		name: 'PPT (room 11 GETA PPT)',
+		displayName: 'PPT 11',
+		taskType: {
+			name: 'Procedures',
+			weight: 1,
+			hours: 12
+		}
+	},
+	{
+		name: 'Procedures (room 9 MS PPT)',
+		displayName: 'PPT 9',
+		taskType: {
+			name: 'Procedures',
+			weight: 1,
+			hours: 12
+		}
+	},
+	{
+		name: 'Premier Clinic',
+		displayName: 'Clinic - Premier',
+		taskType: {
+			name: 'Clinic',
+			weight: 1,
+			hours: 10
+		}
+	},
+	{
+		name: 'Telehealth',
+		displayName: 'Telehealth',
+		taskType: {
+			name: 'Clinic',
+			weight: 1,
+			hours: 10
+		}
+	},
+	{
+		name: 'TOP',
+		displayName: 'Clinic - TOP CC',
+		taskType: {
+			name: 'Clinic',
+			weight: 1,
+			hours: 5
+		}
+	},
+	{
+		name: 'TOP2',
+		displayName: 'Clinic - TOP Charlois',
+		taskType: {
+			name: 'Clinic',
+			weight: 1,
+			hours: 5
+		}
+	},
+	{
+		name: 'Travel',
+		displayName: 'Travel',
+		taskType: {
+			name: 'MISC',
+			weight: 0,
+			hours: 0
+		}
+	},
+	{
+		name: 'Triage',
+		displayName: 'Triage',
+		taskType: {
+			name: 'MISC',
+			weight: 0,
+			hours: 12
+		}
+	},
+	{
+		name: 'VA',
+		displayName: 'VA',
+		taskType: {
+			name: 'MISC',
+			weight: 0,
+			hours: 10
+		}
+	},
+	{
+		name: 'VAC',
+		displayName: 'VAC',
+		taskType: {
+			name: 'MISC',
+			weight: 0,
+			hours: 0
+		}
+	},
+	{
+		name: 'Westchester Clinic',
+		displayName: 'Clinic - Westchester',
+		taskType: {
+			name: 'Clinic',
+			weight: 1,
+			hours: 10
+		}
+	}
+];
