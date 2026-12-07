@@ -1,39 +1,32 @@
 <script lang="ts">
 	import { Computer, Mail } from '@lucide/svelte';
 
-	import { FileHandlerState } from '$lib/utils.svelte';
+	import { FileHandlerState, getFilteredAnalysis } from '$lib/utils.svelte';
 	import Heatmap from '$lib/components/Heatmap.svelte';
 	import Count from '$lib/components/Count.svelte';
 	import Instructions from '$lib/components/Instructions.svelte';
 	import TimeSelect from '$lib/components/TimeSelect.svelte';
+	import File from '$lib/components/File.svelte';
 
 	const data = new FileHandlerState();
+	const data2 = new FileHandlerState();
+	let scheduleName = $state('Schedule 1');
+	let scheduleTwoName = $state('');
 
 	let selectedYear = $state<string>('All');
 	let selectedQuarter = $state<string>('All');
 
+	// used to filter by year and quarter
 	let filteredAnalysis = $derived.by(() => {
 		const analysis = data.analysisObject;
+		if (!analysis) return;
+		return getFilteredAnalysis(analysis, selectedYear, selectedQuarter);
+	});
 
-		if (selectedYear === 'All') {
-			return analysis;
-		}
-
-		const yearData = analysis.years[selectedYear];
-
-		if (selectedQuarter === 'All') {
-			return {
-				total: yearData.total,
-				byTask: yearData.byTask
-			};
-		}
-
-		const quarterData = yearData.quarters[selectedQuarter];
-
-		return {
-			total: quarterData.total,
-			byTask: quarterData.byTask
-		};
+	let filteredComparisonAnalysis = $derived.by(() => {
+		const analysis = data2.analysisObject;
+		if (!analysis) return;
+		return getFilteredAnalysis(analysis, selectedYear, selectedQuarter);
 	});
 </script>
 
@@ -42,31 +35,40 @@
 
 <Instructions />
 <div class="flex flex-col gap-y-4 mt-10">
-	<fieldset class="fieldset">
-		<legend class="fieldset-legend">Upload Qgenda CSV export below:</legend>
-		<input type="file" class="file-input" accept=".csv" onchange={data.handleFile} />
-	</fieldset>
+	<File
+		{data}
+		{data2}
+		bind:scheduleName
+		bind:scheduleTwoName
+		refreshYear={() => selectedYear === 'All'}
+	/>
 
-	{#if data.staffNames.length > 0}
-		<fieldset class="fieldset">
-			<legend class="fieldset-legend">Pick staff:</legend>
-			<select bind:value={data.selectedStaff} class="select" onchange={data.analyzeStaff}>
-				<option disabled selected>Name</option>
-				{#if data.staffNames.length > 0}
-					{#each data.staffNames as name (name)}
-						<option>{name}</option>
-					{/each}
-				{/if}
-			</select>
-		</fieldset>
-	{/if}
+	<!-- <pre>{JSON.stringify(data2.analysisObject, null, 2)}</pre> -->
+
+	<!-- <pre>
+	Schedule 1 years: {JSON.stringify(Object.keys(data.analysisObject?.years ?? {}))}
+	Schedule 2 years: {JSON.stringify(Object.keys(data2.analysisObject?.years ?? {}))}
+	Selected year: {selectedYear}
+	</pre> -->
 
 	<div class="mt-golden-xl divider"></div>
 
 	{#if data.selectedStaff}
-		<TimeSelect bind:selectedQuarter bind:selectedYear analysisObject={data.analysisObject} />
+		<TimeSelect
+			bind:selectedQuarter
+			bind:selectedYear
+			analysisObject={data.analysisObject}
+			comparisonAnalysisObject={data2.analysisObject}
+		/>
 
-		<Count {selectedQuarter} {selectedYear} analysis={filteredAnalysis} />
+		<Count
+			{selectedQuarter}
+			{selectedYear}
+			{scheduleName}
+			{scheduleTwoName}
+			analysis={filteredAnalysis}
+			comparisonAnalysis={filteredComparisonAnalysis}
+		/>
 		<!-- <Heatmap {data} /> -->
 		<!-- <pre>
 		{JSON.stringify(filteredAnalysis, null, 2)}</pre> -->

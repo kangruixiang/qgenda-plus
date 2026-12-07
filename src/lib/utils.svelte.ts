@@ -1,10 +1,9 @@
 import dayjs from 'dayjs';
 import Papa from 'papaparse';
 import { analyzeTasks } from '$lib/analyze';
-import type { ScheduleRow } from '$lib/types';
+import type { ScheduleRow, TaskAnalysis } from '$lib/types';
 
 import { SvelteSet, SvelteMap, SvelteDate } from 'svelte/reactivity';
-import type { TaskAnalysis } from '$lib/types';
 
 export class FileHandlerState {
 	rows = $state<ScheduleRow[]>([]);
@@ -153,4 +152,32 @@ export class FileHandlerState {
 
 		return 4;
 	}
+}
+
+export function getFilteredAnalysis(
+	analysis: TaskAnalysis,
+	selectedYear: string,
+	selectedQuarter: string
+) {
+	if (selectedYear === 'All') {
+		return analysis;
+	}
+
+	const yearData = analysis.years[selectedYear];
+	if (!yearData) return undefined;
+
+	if (selectedQuarter === 'All') {
+		return {
+			total: yearData.total,
+			byTask: yearData.byTask
+		};
+	}
+
+	const quarterData = yearData.quarters[selectedQuarter];
+	if (!quarterData) return undefined;
+
+	return {
+		total: quarterData.total,
+		byTask: quarterData.byTask
+	};
 }

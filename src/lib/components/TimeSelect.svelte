@@ -5,13 +5,35 @@
 		selectedYear: string;
 		selectedQuarter: string;
 		analysisObject: TaskAnalysis | undefined;
+		comparisonAnalysisObject: TaskAnalysis | undefined;
 	};
 
 	let {
 		selectedYear = $bindable(),
 		selectedQuarter = $bindable(),
-		analysisObject
+		analysisObject,
+		comparisonAnalysisObject
 	}: Props = $props();
+
+	let availableYears = $derived(
+		[
+			...new Set([
+				...Object.keys(analysisObject?.years ?? {}),
+				...Object.keys(comparisonAnalysisObject?.years ?? {})
+			])
+		].sort((a, b) => b.localeCompare(a))
+	);
+
+	let availableQuarters = $derived.by(() => {
+		if (selectedYear === 'All') return [];
+
+		const quarters = new Set([
+			...Object.keys(analysisObject?.years[selectedYear]?.quarters ?? {}),
+			...Object.keys(comparisonAnalysisObject?.years[selectedYear]?.quarters ?? {})
+		]);
+
+		return [...quarters].sort();
+	});
 </script>
 
 {#if analysisObject}
@@ -28,7 +50,7 @@
 			>
 				All
 			</button>
-			{#each Object.keys(analysisObject.years) as year (year)}
+			{#each availableYears as year (year)}
 				<button
 					role="tab"
 					class="tab text-primary"
@@ -42,7 +64,7 @@
 				</button>
 
 				{#if selectedYear === year}
-					{#each Object.keys(analysisObject.years[year].quarters) as quarter (quarter)}
+					{#each availableQuarters as quarter (quarter)}
 						<button
 							role="tab"
 							class="tab"
