@@ -17,7 +17,7 @@
 			<div class="col-span-7 text-lg">Total Shifts</div>
 			<div class="col-span-1"></div>
 			<div class="col-span-4 text-right whitespace-nowrap">
-				<span class="text-4xl">{totalDays.toFixed(1)}</span>
+				<span class="text-4xl">{Math.round(totalDays * 100) / 100}</span>
 				<span class="text-xs font-semibold text-base-content/50">shifts</span>
 			</div>
 		{/if}
@@ -25,8 +25,10 @@
 			<div class="col-span-7 text-lg">Comparison Total Shifts</div>
 			<div class="col-span-1"></div>
 			<div class="col-span-4 text-right whtiespace-nowrap">
-				<span class="text-4xl">{comparisonDays.toFixed(1)}</span>
-				{#if isComparing && differenceDays !== 0}
+				<span class="text-4xl">{Math.round(comparisonDays * 100) / 100}</span>
+				{#if totalDays === 0}
+					<span class="text-xs font-semibold text-base-content/50">shifts</span>
+				{:else if isComparing && differenceDays !== 0}
 					<span class="text-sm"
 						>({differenceDays > 0 ? '+' : '-'}{Math.round(differenceDays * 100) / 100})</span
 					>

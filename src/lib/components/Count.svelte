@@ -233,7 +233,7 @@
 					<span class="text-xs font-semibold text-base-content/50">shifts</span>
 
 					<!-- only show if has both schedules, but individual tasks can be undefined -->
-					{#if adjustedAnalysis && adjustedComparisonAnalysis}
+					{#if adjustedAnalysis && adjustedComparisonAnalysis && isSecondSchedule}
 						{#if comparisonItem?.weightedShift !== item?.weightedShift}
 							{@const shift = item?.weightedShift ?? 0}
 							{@const comparisonShift = comparisonItem?.weightedShift ?? 0}
