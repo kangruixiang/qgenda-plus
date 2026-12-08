@@ -20,7 +20,9 @@
 	"dependencies": {
 		"@lucide/svelte": "^1.23.0",
 		"@tailwindcss/vite": "^4.3.2",
+		"d3-scale-chromatic": "^3.1.1",
 		"dayjs": "^1.11.21",
+		"layerchart": "^2.16.0",
 		"papaparse": "^5.5.4",
 		"tailwindcss": "^4.3.2",
 		"tw-golden-spacing": "^4.0.0"
@@ -39,7 +41,7 @@
 		"globals": "^17.7.0",
 		"prettier": "^3.9.4",
 		"prettier-plugin-svelte": "^4.1.1",
-		"svelte": "^5.56.4",
+		"svelte": "^5.57.2",
 		"svelte-check": "^4.7.2",
 		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.63.0",

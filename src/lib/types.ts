@@ -27,6 +27,12 @@ export type TaskType = {
 	hours: number;
 };
 
+export type TaskTypeChart = {
+	key: string;
+	label: string;
+	value: number;
+};
+
 export type TaskStats = {
 	shift: number;
 	weightedShift: number;

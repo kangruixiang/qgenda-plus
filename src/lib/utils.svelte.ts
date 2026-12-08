@@ -1,9 +1,10 @@
 import dayjs from 'dayjs';
 import Papa from 'papaparse';
-import { analyzeTasks } from '$lib/analyze';
-import type { ScheduleRow, TaskAnalysis } from '$lib/types';
-
 import { SvelteSet, SvelteMap, SvelteDate } from 'svelte/reactivity';
+
+import { analyzeTasks } from '$lib/analyze';
+import { tasks } from '$lib/definitions';
+import type { ScheduleRow, TaskAnalysis, TaskStats, TaskTypeChart } from '$lib/types';
 
 export class FileHandlerState {
 	rows = $state<ScheduleRow[]>([]);
@@ -180,4 +181,45 @@ export function getFilteredAnalysis(
 		total: quarterData.total,
 		byTask: quarterData.byTask
 	};
+}
+
+export const taskTypeColors: Record<string, string> = {
+	Admin: '#9B8FAD',
+	MICU: '#6689A8',
+	'ICU - Others': '#6689A8',
+	Consult: '#B58B9B',
+	BEAC: '#ba7878',
+	'MICU Night': '#83A5A0',
+	Procedures: '#D19A68',
+	Clinic: '#778A78',
+	PFT: '#A6A078',
+	MISC: '#99999A'
+};
+
+export function getTaskTypeData(
+	analysis: { byTask: Record<string, TaskStats> } | undefined
+): TaskTypeChart[] {
+	if (!analysis) return [];
+
+	const totals: Record<string, number> = {};
+
+	for (const [taskName, stats] of Object.entries(analysis.byTask)) {
+		// Remove Weekend suffix to find the original task definition
+		const baseTaskName = taskName.replace(/ Weekend$/, '');
+
+		const task = tasks.find((t) => t.name === baseTaskName);
+		if (!task) continue;
+
+		const taskType = task.taskType.name;
+		totals[taskType] = (totals[taskType] ?? 0) + stats.weightedShift;
+	}
+
+	const totalWeightedShifts = Object.values(totals).reduce((sum, value) => sum + value, 0);
+
+	return Object.entries(totals).map(([label, value]) => ({
+		key: label,
+		label,
+		value: totalWeightedShifts > 0 ? (value / totalWeightedShifts) * 100 : 0,
+		color: taskTypeColors[label] ?? '#9CA3AF'
+	}));
 }

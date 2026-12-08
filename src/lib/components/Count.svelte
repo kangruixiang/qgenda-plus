@@ -3,6 +3,8 @@
 	import { tasks } from '$lib/definitions';
 	import type { CountAnalysis } from '$lib/types';
 	import Total from '$lib/components/Count/Total.svelte';
+	import PieChart from './PieChart.svelte';
+	import { getTaskTypeData } from '$lib/utils.svelte';
 
 	type Props = {
 		analysis: CountAnalysis | undefined;
@@ -67,7 +69,6 @@
 				item: adjustedAnalysis?.byTask[taskName],
 				comparisonItem: adjustedComparisonAnalysis?.byTask[taskName]
 			}));
-		console.log('first comparison:', result[0].comparisonItem);
 		return result;
 	});
 
@@ -92,6 +93,10 @@
 	let totalShifts = $derived(adjustedAnalysis?.total.weightedShift ?? 0);
 	let comparisonTotalShifts = $derived(adjustedComparisonAnalysis?.total?.weightedShift ?? 0);
 	let differenceDays = $derived(comparisonTotalShifts - totalShifts);
+
+	// for charts
+	let taskTypeData = $derived(getTaskTypeData(analysis));
+	let comparisonTaskTypeData = $derived(getTaskTypeData(comparisonAnalysis));
 </script>
 
 <div class="card card-lg">
@@ -99,7 +104,33 @@
 		<h2 class="card-title mx-golden-lg mt-golden-xl">{selectedYear} - {selectedQuarter}</h2>
 	{/if}
 
+	<!-- <label class="label my-golden-md"
+		>Add hypothetical scenario
+		<input type="checkbox" bind:checked={makeFutureTasks} class="toggle" />
+	</label> -->
+
 	{#if isSecondSchedule}
+		<div class="p-golden-lg grid grid-cols-1 md:grid-cols-2 gap-6">
+			<PieChart data={taskTypeData} title={scheduleName} />
+
+			<PieChart data={comparisonTaskTypeData} title={scheduleTwoName} />
+
+			<div class="flex items-center gap-golden-sm">
+				{scheduleName}:
+				<div class="h-4 w-4 rounded-sm bg-primary"></div>
+			</div>
+			<div class="flex items-center gap-golden-sm">
+				{scheduleTwoName}:
+				<div class="h-4 w-4 rounded-sm bg-primary/30"></div>
+			</div>
+		</div>
+	{:else}
+		<div class="p-golden-lg">
+			<PieChart data={taskTypeData} title="" />
+		</div>
+	{/if}
+
+	<!-- {#if isSecondSchedule}
 		<div class="flex items-center gap-golden-lg mx-golden-lg mt-golden-xl">
 			<div class="flex items-center gap-golden-sm">
 				{scheduleName}:
@@ -110,11 +141,7 @@
 				<div class="h-4 w-4 rounded-sm bg-primary/30"></div>
 			</div>
 		</div>
-	{/if}
-	<!-- <label class="label my-golden-md"
-		>Add hypothetical scenario
-		<input type="checkbox" bind:checked={makeFutureTasks} class="toggle" />
-	</label> -->
+	{/if} -->
 
 	<div class="card-body">
 		<div
@@ -125,13 +152,6 @@
 			<div class="col-span-1 text-center">Weight</div>
 			<div class="col-span-2 text-right">Calculated</div>
 		</div>
-
-		<!-- <pre>
-		Filtered comparison: {JSON.stringify(adjustedAnalysis?.byTask, null, 2)}
-		Adjusted comparison: {JSON.stringify(adjustedComparisonAnalysis?.byTask, null, 2)}
-		combined task: {JSON.stringify(combinedTasks, null, 2)}
-		</pre> -->
-		<!-- <pre>{JSON.stringify(combinedTasks, null, 2)}</pre> -->
 
 		{#each combinedTasks as { taskName, displayName, item, comparisonItem }, i (taskName)}
 			{@const percent = maxShift ? ((item?.shift ?? 0) / maxShift) * 100 : 0}
@@ -219,7 +239,7 @@
 							{@const comparisonShift = comparisonItem?.weightedShift ?? 0}
 							{@const positive = comparisonShift - shift > 0 ? '+' : ''}
 							<hr class="text-base-300 ml-golden-lg" />
-							<div class={`${positive ? 'text-primary' : 'text-red-800/80'}`}>
+							<div class={`${positive ? 'text-primary' : 'text-[#7c3a4e]'}`}>
 								{positive}{Math.round((comparisonShift - shift) * 100) / 100}
 							</div>
 						{/if}
