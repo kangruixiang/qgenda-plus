@@ -185,11 +185,14 @@ export function getFilteredAnalysis(
 
 export const taskTypeColors: Record<string, string> = {
 	Admin: '#9B8FAD',
-	MICU: '#6689A8',
-	'ICU - Others': '#6689A8',
+	'MICU WS': '#6689A8',
+	'ICU - Others': '#6777a8',
+	'MICU HP': '#7093a9',
+	'MICU Lex': '#749aaa',
 	Consult: '#B58B9B',
 	BEAC: '#ba7878',
-	'MICU Night': '#83A5A0',
+	'MICU Night': '#5e81a6',
+	'MICU Night HP': '#5978a6',
 	Procedures: '#D19A68',
 	Clinic: '#778A78',
 	PFT: '#A6A078',
@@ -216,10 +219,12 @@ export function getTaskTypeData(
 
 	const totalWeightedShifts = Object.values(totals).reduce((sum, value) => sum + value, 0);
 
-	return Object.entries(totals).map(([label, value]) => ({
-		key: label,
-		label,
-		value: totalWeightedShifts > 0 ? (value / totalWeightedShifts) * 100 : 0,
-		color: taskTypeColors[label] ?? '#9CA3AF'
-	}));
+	return Object.entries(totals)
+		.map(([label, value]) => ({
+			key: label,
+			label,
+			value: totalWeightedShifts > 0 ? (value / totalWeightedShifts) * 100 : 0,
+			color: taskTypeColors[label] ?? '#9CA3AF'
+		}))
+		.filter((item) => item.value > 5);
 }

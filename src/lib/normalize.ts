@@ -10,22 +10,24 @@ export function normalizeTask(taskName: string): NormalizedTask | undefined {
 	const isHalfDay = /\b(AM|PM)\b/i.test(taskName);
 
 	const name = taskName
-		.replace(/\b(AM|PM)\b/i, '')
+		.replace(/\b(AM|PM)\b/gi, '')
+		.replace(/\b\d{1,2}[ap]\s*-\s*\d{1,2}[ap]\b/gi, '')
+		.replace(/-/g, ' ')
 		.replace(/\(\s*\)/g, '')
-		.replace(/\s*-\s*/g, ' ')
 		.replace(/\s+/g, ' ')
 		.trim();
 
-	const task = tasks.find((t) => t.name === name);
+	const taskAliases: Record<string, string> = {
+		'HP Hospital ICU Day 1 PCCM': 'HP Hospital ICU',
+		'HP Hospital ICU Day 2 PCCM': 'HP Hospital ICU',
+		'HP Hospital ICU Night PCCM': 'HP Hospital ICU Night'
+	};
+
+	const canonicalName = taskAliases[name] ?? name;
+
+	const task = tasks.find((t) => t.name === canonicalName);
 
 	if (!task) return undefined;
-
-	if (task.name === 'TOP' || task.name === 'TOP2') {
-		return {
-			task,
-			isHalfDay: true
-		};
-	}
 
 	return {
 		task,

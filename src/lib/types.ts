@@ -11,11 +11,14 @@ export type NormalizedTask = {
 
 export type TaskCategory =
 	| 'Admin'
-	| 'MICU'
+	| 'MICU WS'
+	| 'MICU HP'
+	| 'MICU Lex'
 	| 'ICU - Others'
 	| 'Consult'
 	| 'BEAC'
 	| 'MICU Night'
+	| 'MICU Night HP'
 	| 'Procedures'
 	| 'Clinic'
 	| 'PFT'
@@ -56,6 +59,7 @@ export type Task = {
 	taskType: TaskType;
 	separateWeekend?: boolean;
 	separateHalfDay?: boolean;
+	comments?: string;
 };
 
 export type PeriodStats = {

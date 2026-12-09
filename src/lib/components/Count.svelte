@@ -55,6 +55,13 @@
 		])
 	);
 
+	const taskComments = Object.fromEntries(
+		tasks.flatMap((task) => [
+			[task.name, task.comments],
+			...(task.separateWeekend ? [[`${task.name} Weekend`, task.comments]] : [])
+		])
+	);
+
 	let combinedTasks = $derived.by(() => {
 		const taskNames = new Set([
 			...Object.keys(adjustedAnalysis?.byTask ?? {}),
@@ -66,6 +73,7 @@
 			.map((taskName) => ({
 				taskName,
 				displayName: taskDisplayNames[taskName] ?? taskName,
+				comment: taskComments[taskName] ?? '',
 				item: adjustedAnalysis?.byTask[taskName],
 				comparisonItem: adjustedComparisonAnalysis?.byTask[taskName]
 			}));
@@ -153,7 +161,7 @@
 			<div class="col-span-2 text-right">Calculated</div>
 		</div>
 
-		{#each combinedTasks as { taskName, displayName, item, comparisonItem }, i (taskName)}
+		{#each combinedTasks as { taskName, displayName, item, comparisonItem, comment }, i (taskName)}
 			{@const percent = maxShift ? ((item?.shift ?? 0) / maxShift) * 100 : 0}
 			{@const comparisonPercent = maxShift ? ((comparisonItem?.shift ?? 0) / maxShift) * 100 : 0}
 			{@const baseTaskName = taskName.replace(/ Weekend$/, '')}
@@ -164,14 +172,14 @@
 				class:py-golden-md={isComparing}
 				class="grid grid-cols-12 px-golden-lg gap-y-golden-sm gap-x-golden-sm items-center group hover:bg-base-200"
 			>
-				<div class="col-span-3 px-golden-sm my-golden-sm">
+				<div class="col-span-3 px-golden-sm my-golden-sm tooltip tooltip-start" data-tip={comment}>
 					{displayName}
 				</div>
 
 				{#snippet renderBar(percent: number, shift: number, bgColor: string = 'bg-primary')}
 					<div class="flex bg-secondary/20 space-x-golden-md h-6 border border-black">
 						<div
-							class={`bg-primary px-golden-md pl-golden-lg h-full text-[#f4ebd7] flex items-center justify-end group-hover:text-[#fcf9f2] ${bgColor}`}
+							class={`bg-primary px-golden-md pl-golden-lg h-full text-[#f4ebd7] flex min-w-6 items-center justify-end group-hover:text-[#fcf9f2] ${bgColor}`}
 							style={`width: ${percent}%`}
 						>
 							{#if shift >= 3 || Number.isInteger(shift)}

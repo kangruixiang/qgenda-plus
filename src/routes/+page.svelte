@@ -7,6 +7,7 @@
 	import Instructions from '$lib/components/Instructions.svelte';
 	import TimeSelect from '$lib/components/TimeSelect.svelte';
 	import File from '$lib/components/File.svelte';
+	import Updates from '$lib/components/Updates.svelte';
 
 	const data = new FileHandlerState();
 	const data2 = new FileHandlerState();
@@ -35,6 +36,7 @@
 <p class="prose max-w-none pb-4">Get analysis and insight of your Qgenda schedule.</p>
 
 <Instructions />
+<Updates />
 <div class="flex flex-col gap-y-4 mt-10">
 	<File
 		{data}

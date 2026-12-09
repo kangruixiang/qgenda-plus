@@ -11,11 +11,21 @@ export const tasks: Task[] = [
 		}
 	},
 	{
-		name: 'ANES- CV ICU Att D',
+		name: 'ANES CV ICU Att D',
 		displayName: 'CVICU',
 		taskType: {
 			name: 'ICU - Others',
-			weight: 1.0,
+			weight: 0.9,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'ANES CV ICU Att N',
+		displayName: 'CVICU Night',
+		taskType: {
+			name: 'ICU - Others',
+			weight: 0.9,
 			hours: 12
 		},
 		separateWeekend: true
@@ -95,7 +105,7 @@ export const tasks: Task[] = [
 		separateWeekend: true
 	},
 	{
-		name: 'DMC', // TODO
+		name: 'DMC',
 		displayName: 'Clinic - Davie',
 		taskType: {
 			name: 'Clinic',
@@ -108,9 +118,10 @@ export const tasks: Task[] = [
 		displayName: 'Clinic - Davie Sleep',
 		taskType: {
 			name: 'Clinic',
-			weight: 1,
-			hours: 10
-		}
+			weight: 0.5,
+			hours: 5
+		},
+		comments: 'Each session is half day.'
 	},
 	{
 		name: 'Faculty CPET Reader', // TODO
@@ -131,13 +142,14 @@ export const tasks: Task[] = [
 		}
 	},
 	{
-		name: 'FCC-faculty',
+		name: 'FCC faculty',
 		displayName: 'Clinic - Fellow',
 		taskType: {
 			name: 'Clinic',
 			weight: 1,
 			hours: 12
-		}
+		},
+		comments: 'Each shift is 2 sessions (AM and PM)'
 	},
 	{
 		name: 'HP After Hours Pulm Call',
@@ -153,27 +165,28 @@ export const tasks: Task[] = [
 		name: 'HP Hospital ICU',
 		displayName: 'MICU HPMC',
 		taskType: {
-			name: 'MICU',
+			name: 'MICU HP',
 			weight: 0.9,
 			hours: 12
 		},
+		comments: 'This is combined with HP ICU Day 1 PCCM and Day 2 PCCM',
 		separateWeekend: true
 	},
 	{
-		name: 'HP Hospital ICU Day 1- PCCM', // TODO
-		displayName: 'MICU -HPMC',
-		taskType: {
-			name: 'MICU',
-			weight: 0.9,
-			hours: 12
-		},
-		separateWeekend: true
-	},
-	{
-		name: 'HP Hospital ICU Day 2- PCCM', // TODO
+		name: 'HP Hospital ICU Day 1 PCCM',
 		displayName: 'MICU - HPMC',
 		taskType: {
-			name: 'MICU',
+			name: 'MICU HP',
+			weight: 0.9,
+			hours: 12
+		},
+		separateWeekend: true
+	},
+	{
+		name: 'HP Hospital ICU Day 2 PCCM',
+		displayName: 'MICU - HPMC',
+		taskType: {
+			name: 'MICU HP',
 			weight: 0.9,
 			hours: 12
 		},
@@ -181,26 +194,27 @@ export const tasks: Task[] = [
 	},
 	{
 		name: 'HP Hospital ICU Night', // TODO
-		displayName: 'NIGHT MICU - HPMC',
+		displayName: 'MICU NIGHT - HPMC',
 		taskType: {
-			name: 'MICU Night',
+			name: 'MICU Night HP',
+			weight: 1.25,
+			hours: 12
+		},
+		comments: 'This is combined with HP ICU Night PCCM',
+		separateWeekend: true
+	},
+	{
+		name: 'HP Hospital ICU Night PCCM',
+		displayName: 'MICU NIGHT - HPMC',
+		taskType: {
+			name: 'MICU Night HP',
 			weight: 1.25,
 			hours: 12
 		},
 		separateWeekend: true
 	},
 	{
-		name: 'HP Hospital ICU Night - PCCM', // TODO
-		displayName: 'NIGHT MICU - HPMC',
-		taskType: {
-			name: 'MICU Night',
-			weight: 1.25,
-			hours: 12
-		},
-		separateWeekend: true
-	},
-	{
-		name: 'HP Procedures',
+		name: 'HP Proc',
 		displayName: 'PPT - HP',
 		taskType: {
 			name: 'Procedures',
@@ -208,6 +222,7 @@ export const tasks: Task[] = [
 			hours: 12
 		}
 	},
+
 	{
 		name: 'HP Pulmonary Consults',
 		displayName: 'Consult - HP',
@@ -219,8 +234,8 @@ export const tasks: Task[] = [
 		separateWeekend: true
 	},
 	{
-		name: 'HP-CC',
-		displayName: 'Clinic - HP CC', //TODO
+		name: 'HP CC',
+		displayName: 'Clinic - HP CC',
 		taskType: {
 			name: 'Clinic',
 			weight: 1,
@@ -249,7 +264,7 @@ export const tasks: Task[] = [
 		name: 'Lex ICU',
 		displayName: 'MICU - Lex',
 		taskType: {
-			name: 'MICU',
+			name: 'MICU Lex',
 			weight: 0.9,
 			hours: 12
 		},
@@ -259,7 +274,7 @@ export const tasks: Task[] = [
 		name: 'MICU 0',
 		displayName: 'MICU O',
 		taskType: {
-			name: 'MICU',
+			name: 'MICU WS',
 			weight: 0.9,
 			hours: 12
 		},
@@ -269,7 +284,7 @@ export const tasks: Task[] = [
 		name: 'MICU A',
 		displayName: 'MICU A',
 		taskType: {
-			name: 'MICU',
+			name: 'MICU WS',
 			weight: 0.9,
 			hours: 12
 		},
@@ -279,7 +294,7 @@ export const tasks: Task[] = [
 		name: 'MICU B',
 		displayName: 'MICU B',
 		taskType: {
-			name: 'MICU',
+			name: 'MICU WS',
 			weight: 0.9,
 			hours: 12
 		},
@@ -289,7 +304,7 @@ export const tasks: Task[] = [
 		name: 'MICU C',
 		displayName: 'MICU C',
 		taskType: {
-			name: 'MICU',
+			name: 'MICU WS',
 			weight: 0.9,
 			hours: 12
 		},
@@ -306,7 +321,7 @@ export const tasks: Task[] = [
 	},
 	{
 		name: 'Night MICU Attending',
-		displayName: 'Night MICU',
+		displayName: 'MICU Night WS',
 		taskType: {
 			name: 'MICU Night',
 			weight: 0.6,
@@ -316,7 +331,7 @@ export const tasks: Task[] = [
 	},
 	{
 		name: 'Night Pulm Attending',
-		displayName: 'Night Pulm',
+		displayName: 'Pulm Night',
 		taskType: {
 			name: 'MISC',
 			weight: 0,
@@ -374,18 +389,20 @@ export const tasks: Task[] = [
 		displayName: 'Clinic - TOP CC',
 		taskType: {
 			name: 'Clinic',
-			weight: 1,
+			weight: 0.5,
 			hours: 5
-		}
+		},
+		comments: 'Each session is half day.'
 	},
 	{
 		name: 'TOP2',
 		displayName: 'Clinic - TOP Charlois',
 		taskType: {
 			name: 'Clinic',
-			weight: 1,
+			weight: 0.5,
 			hours: 5
-		}
+		},
+		comments: 'Each session is half day.'
 	},
 	{
 		name: 'Travel',
