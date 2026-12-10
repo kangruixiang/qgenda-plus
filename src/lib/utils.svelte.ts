@@ -4,7 +4,14 @@ import { SvelteSet, SvelteMap, SvelteDate } from 'svelte/reactivity';
 
 import { analyzeTasks } from '$lib/analyze';
 import { tasks } from '$lib/definitions';
-import type { ScheduleRow, TaskAnalysis, TaskStats, TaskTypeChart } from '$lib/types';
+import {
+	taskCategories,
+	type ScheduleRow,
+	type SuperCategory,
+	type TaskAnalysis,
+	type TaskStats,
+	type TaskTypeChart
+} from '$lib/types';
 
 export class FileHandlerState {
 	rows = $state<ScheduleRow[]>([]);
@@ -189,20 +196,35 @@ export const taskTypeColors: Record<string, string> = {
 	'ICU - Others': '#6777a8',
 	'MICU HP': '#7093a9',
 	'MICU Lex': '#749aaa',
-	Consult: '#B58B9B',
+	'Consult WS': '#B58B9B',
+	'Consult HP': '#b996a4',
 	BEAC: '#ba7878',
 	'MICU Night': '#5e81a6',
 	'MICU Night HP': '#5978a6',
-	Procedures: '#D19A68',
-	Clinic: '#778A78',
-	PFT: '#A6A078',
+	'Procedures WS GETA': '#D19A68',
+	'Procedures WS MS': '#d4a57a',
+	'Procedures HP': '#d8b18c',
+	'Clinic Virtual': '#8e968d',
+	'Clinic WS': '#658167',
+	'Clinic GSO': '#6d866e',
+	'Clinic Alleghany': '#7a8b7b',
+	'Clinic Lex': '#7e8d7f',
+	'Clinic HP': '#838f83',
+	'Clinic DMC': '#879088',
 	MISC: '#99999A'
 };
 
 export function getTaskTypeData(
-	analysis: { byTask: Record<string, TaskStats> } | undefined
+	analysis: { byTask: Record<string, TaskStats> } | undefined,
+	selectedSuperCategory: SuperCategory
 ): TaskTypeChart[] {
 	if (!analysis) return [];
+
+	const categories = taskCategories.filter((category) => {
+		if (selectedSuperCategory === 'All') return true;
+		return category.superCategory === selectedSuperCategory;
+	});
+	const categoryNames = categories.map((category) => category.name);
 
 	const totals: Record<string, number> = {};
 
@@ -214,6 +236,8 @@ export function getTaskTypeData(
 		if (!task) continue;
 
 		const taskType = task.taskType.name;
+		if (!categoryNames.includes(taskType)) continue; // only for tasks that belong to supercategory
+
 		totals[taskType] = (totals[taskType] ?? 0) + stats.weightedShift;
 	}
 

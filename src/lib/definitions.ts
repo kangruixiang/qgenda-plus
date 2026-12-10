@@ -5,7 +5,7 @@ export const tasks: Task[] = [
 		name: 'Admin',
 		displayName: 'Admin',
 		taskType: {
-			name: 'Admin',
+			name: 'MISC',
 			weight: 0.0,
 			hours: 12
 		}
@@ -34,7 +34,7 @@ export const tasks: Task[] = [
 		name: 'ASC',
 		displayName: 'Clinic - Alleghany',
 		taskType: {
-			name: 'Clinic',
+			name: 'Clinic Alleghany',
 			weight: 1.0,
 			hours: 10
 		}
@@ -61,7 +61,7 @@ export const tasks: Task[] = [
 		name: 'CF Clinic',
 		displayName: 'Clinic - Charlois CF',
 		taskType: {
-			name: 'Clinic',
+			name: 'Clinic WS',
 			weight: 1,
 			hours: 10
 		}
@@ -70,7 +70,7 @@ export const tasks: Task[] = [
 		name: 'Charlois Pulmonary Clinic',
 		displayName: 'Clinic - Charlois',
 		taskType: {
-			name: 'Clinic',
+			name: 'Clinic WS',
 			weight: 1,
 			hours: 10
 		}
@@ -79,7 +79,7 @@ export const tasks: Task[] = [
 		name: 'CME',
 		displayName: 'CME',
 		taskType: {
-			name: 'Admin',
+			name: 'MISC',
 			weight: 0,
 			hours: 0
 		}
@@ -88,7 +88,7 @@ export const tasks: Task[] = [
 		name: 'Consults/PPT',
 		displayName: 'Consults',
 		taskType: {
-			name: 'Consult',
+			name: 'Consult WS',
 			weight: 1,
 			hours: 12
 		},
@@ -108,7 +108,7 @@ export const tasks: Task[] = [
 		name: 'DMC',
 		displayName: 'Clinic - Davie',
 		taskType: {
-			name: 'Clinic',
+			name: 'Clinic DMC',
 			weight: 1,
 			hours: 10
 		}
@@ -117,7 +117,7 @@ export const tasks: Task[] = [
 		name: 'DMC Sleep', // TODO
 		displayName: 'Clinic - Davie Sleep',
 		taskType: {
-			name: 'Clinic',
+			name: 'Clinic DMC',
 			weight: 0.5,
 			hours: 5
 		},
@@ -136,7 +136,7 @@ export const tasks: Task[] = [
 		name: 'Faculty PFT Reader',
 		displayName: 'PFT',
 		taskType: {
-			name: 'PFT',
+			name: 'MISC',
 			weight: 1 / 5,
 			hours: 12
 		}
@@ -145,7 +145,7 @@ export const tasks: Task[] = [
 		name: 'FCC faculty',
 		displayName: 'Clinic - Fellow',
 		taskType: {
-			name: 'Clinic',
+			name: 'Clinic WS',
 			weight: 1,
 			hours: 12
 		},
@@ -217,7 +217,7 @@ export const tasks: Task[] = [
 		name: 'HP Proc',
 		displayName: 'PPT - HP',
 		taskType: {
-			name: 'Procedures',
+			name: 'Procedures HP',
 			weight: 1,
 			hours: 12
 		}
@@ -227,7 +227,7 @@ export const tasks: Task[] = [
 		name: 'HP Pulmonary Consults',
 		displayName: 'Consult - HP',
 		taskType: {
-			name: 'Consult',
+			name: 'Consult HP',
 			weight: 0.5,
 			hours: 12
 		},
@@ -237,7 +237,7 @@ export const tasks: Task[] = [
 		name: 'HP CC',
 		displayName: 'Clinic - HP CC',
 		taskType: {
-			name: 'Clinic',
+			name: 'Clinic HP',
 			weight: 1,
 			hours: 10
 		}
@@ -246,7 +246,7 @@ export const tasks: Task[] = [
 		name: 'Irving Park Clinic',
 		displayName: 'Clinic - Irving Park',
 		taskType: {
-			name: 'Clinic',
+			name: 'Clinic GSO',
 			weight: 1,
 			hours: 10
 		}
@@ -255,7 +255,7 @@ export const tasks: Task[] = [
 		name: 'Lex',
 		displayName: 'Clinic - Lex',
 		taskType: {
-			name: 'Clinic',
+			name: 'Clinic Lex',
 			weight: 1,
 			hours: 10
 		}
@@ -352,7 +352,7 @@ export const tasks: Task[] = [
 		name: 'PPT (room 11 GETA PPT)',
 		displayName: 'PPT 11',
 		taskType: {
-			name: 'Procedures',
+			name: 'Procedures WS GETA',
 			weight: 1,
 			hours: 12
 		}
@@ -361,7 +361,7 @@ export const tasks: Task[] = [
 		name: 'Procedures (room 9 MS PPT)',
 		displayName: 'PPT 9',
 		taskType: {
-			name: 'Procedures',
+			name: 'Procedures WS MS',
 			weight: 1,
 			hours: 12
 		}
@@ -370,7 +370,7 @@ export const tasks: Task[] = [
 		name: 'Premier Clinic',
 		displayName: 'Clinic - Premier',
 		taskType: {
-			name: 'Clinic',
+			name: 'Clinic HP',
 			weight: 1,
 			hours: 10
 		}
@@ -379,7 +379,7 @@ export const tasks: Task[] = [
 		name: 'Telehealth',
 		displayName: 'Telehealth',
 		taskType: {
-			name: 'Clinic',
+			name: 'Clinic Virtual',
 			weight: 1,
 			hours: 10
 		}
@@ -388,7 +388,7 @@ export const tasks: Task[] = [
 		name: 'TOP',
 		displayName: 'Clinic - TOP CC',
 		taskType: {
-			name: 'Clinic',
+			name: 'Clinic WS',
 			weight: 0.5,
 			hours: 5
 		},
@@ -398,7 +398,7 @@ export const tasks: Task[] = [
 		name: 'TOP2',
 		displayName: 'Clinic - TOP Charlois',
 		taskType: {
-			name: 'Clinic',
+			name: 'Clinic WS',
 			weight: 0.5,
 			hours: 5
 		},
@@ -444,7 +444,7 @@ export const tasks: Task[] = [
 		name: 'Westchester Clinic',
 		displayName: 'Clinic - Westchester',
 		taskType: {
-			name: 'Clinic',
+			name: 'Clinic HP',
 			weight: 1,
 			hours: 10
 		}

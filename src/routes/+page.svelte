@@ -47,17 +47,8 @@
 		refreshYear={() => selectedYear === 'All'}
 	/>
 
-	<!-- <pre>{JSON.stringify(data2.analysisObject, null, 2)}</pre> -->
-
-	<!-- <pre>
-	Schedule 1 years: {JSON.stringify(Object.keys(data.analysisObject?.years ?? {}))}
-	Schedule 2 years: {JSON.stringify(Object.keys(data2.analysisObject?.years ?? {}))}
-	Selected year: {selectedYear}
-	</pre> -->
-
-	<div class="mt-golden-xl divider"></div>
-
 	{#if data.selectedStaff}
+		<div class="mt-golden-xl divider"></div>
 		<TimeSelect
 			bind:selectedQuarter
 			bind:selectedYear
@@ -75,10 +66,10 @@
 			comparisonAnalysis={filteredComparisonAnalysis}
 		/>
 		<!-- <Heatmap {data} /> -->
-		<!-- <pre>
-		{JSON.stringify(filteredAnalysis, null, 2)}</pre> -->
 	{/if}
 </div>
+
+<div class="mt-golden-xl divider"></div>
 
 <div class="mt-4 justify-end text-sm text-right flex gap-x-2">
 	Made by Kang.

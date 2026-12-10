@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { cloneAnalysis, recalculateSection } from '$lib/analyze';
 	import { tasks } from '$lib/definitions';
-	import type { CountAnalysis } from '$lib/types';
+	import { type SuperCategory, type CountAnalysis } from '$lib/types';
+
 	import Total from '$lib/components/Count/Total.svelte';
-	import PieChart from './PieChart.svelte';
+	import PieChart from '$lib/components/PieChart.svelte';
+	import FilterCategory from '$lib/components/Count/FilterCategory.svelte';
 	import { getTaskTypeData } from '$lib/utils.svelte';
 
 	type Props = {
@@ -29,6 +31,8 @@
 	let taskWeights = $state(
 		Object.fromEntries(tasks.map((task) => [task.name, task.taskType.weight]))
 	);
+
+	let selectedSuperCategory = $state<SuperCategory>('All');
 
 	let adjustedAnalysis = $derived.by(() => {
 		if (!analysis) return undefined;
@@ -103,8 +107,8 @@
 	let differenceDays = $derived(comparisonTotalShifts - totalShifts);
 
 	// for charts
-	let taskTypeData = $derived(getTaskTypeData(analysis));
-	let comparisonTaskTypeData = $derived(getTaskTypeData(comparisonAnalysis));
+	let taskTypeData = $derived(getTaskTypeData(analysis, selectedSuperCategory));
+	let comparisonTaskTypeData = $derived(getTaskTypeData(comparisonAnalysis, selectedSuperCategory));
 </script>
 
 <div class="card card-lg">
@@ -118,23 +122,32 @@
 	</label> -->
 
 	{#if isSecondSchedule}
-		<div class="p-golden-lg grid grid-cols-1 md:grid-cols-2 gap-6">
-			<PieChart data={taskTypeData} title={scheduleName} />
+		<div class="p-golden-lg mb-golden-xl">
+			<Total
+				{totalShifts}
+				{comparisonTotalShifts}
+				{isComparing}
+				{differenceDays}
+				{scheduleName}
+				{scheduleTwoName}
+			/>
 
-			<PieChart data={comparisonTaskTypeData} title={scheduleTwoName} />
+			<div class="grid grid-cols-2 gap-golden-md mt-golden-xl p-golden-md">
+				<PieChart data={taskTypeData} title={scheduleName} />
+				<PieChart data={comparisonTaskTypeData} title={scheduleTwoName} />
+			</div>
 
-			<div class="flex items-center gap-golden-sm">
-				{scheduleName}:
-				<div class="h-4 w-4 rounded-sm bg-primary"></div>
-			</div>
-			<div class="flex items-center gap-golden-sm">
-				{scheduleTwoName}:
-				<div class="h-4 w-4 rounded-sm bg-primary/30"></div>
-			</div>
+			<FilterCategory bind:selectedSuperCategory />
 		</div>
 	{:else}
-		<div class="p-golden-lg">
-			<PieChart data={taskTypeData} title="" />
+		<div class="grid md:grid-cols-3 gap-golden-md mt-golden-lg">
+			<div>
+				<Total {totalShifts} {comparisonTotalShifts} {isComparing} {differenceDays} />
+				<FilterCategory bind:selectedSuperCategory />
+			</div>
+			<div class="col-span-2 p-golden-md">
+				<PieChart data={taskTypeData} title="" />
+			</div>
 		</div>
 	{/if}
 
@@ -151,7 +164,20 @@
 		</div>
 	{/if} -->
 
-	<div class="card-body">
+	{#if isSecondSchedule}
+		<div class="px-golden-lg">
+			<div class="flex items-center gap-golden-sm">
+				{scheduleName}:
+				<div class="h-4 w-4 rounded-sm bg-primary"></div>
+			</div>
+			<div class="flex items-center gap-golden-sm">
+				{scheduleTwoName}:
+				<div class="h-4 w-4 rounded-sm bg-primary/30"></div>
+			</div>
+		</div>
+	{/if}
+
+	<div class="mt-golden-lg">
 		<div
 			class="grid grid-cols-12 gap-golden-sm items-center bg-base-200 font-semibold text-sm w-full p-golden-lg rounded-md text-base-content/70 mb-4"
 		>
@@ -260,8 +286,6 @@
 				</div>
 			</div>
 		{/each}
-
-		<Total {totalShifts} {comparisonTotalShifts} {isComparing} {differenceDays} />
 	</div>
 </div>
 <!-- <div class="flex w-full">

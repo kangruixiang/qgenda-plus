@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { PieChart, Tooltip } from 'layerchart';
-	import type { TaskTypeChart } from '$lib/types';
-	import { schemeTableau10 } from 'd3-scale-chromatic';
+	import { type TaskTypeChart } from '$lib/types';
 
 	type Props = {
 		data: TaskTypeChart[] | undefined;

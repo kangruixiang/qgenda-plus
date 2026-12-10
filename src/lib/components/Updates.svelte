@@ -9,6 +9,11 @@
 	</div>
 	<div class="collapse-content bg-base-200 prose max-w-none">
 		<div class="prose p-golden-lg">
+			<h4>12/9/2026</h4>
+			<ul>
+				<li>Added more categories.</li>
+				<li>More and better pie charts</li>
+			</ul>
 			<h4>12/8/2026</h4>
 			<ul>
 				<li>
