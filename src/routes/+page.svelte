@@ -71,8 +71,7 @@
 
 <div class="mt-golden-xl divider"></div>
 
-<div class="mt-4 justify-end text-sm text-right flex gap-x-2">
-	Made by Kang.
+<div class="mt-4 justify-end items-center text-sm text-right flex gap-x-2">
+	Made by Kang
 	<a href="mailto:kang.xiang@wfusm.edu"><Mail /></a>
-	<a href="https://github.com/kangruixiang/qgenda-plus"><Computer /></a>
 </div>

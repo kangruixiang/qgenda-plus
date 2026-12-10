@@ -192,6 +192,11 @@ export function getFilteredAnalysis(
 
 export const taskTypeColors: Record<string, string> = {
 	Admin: 'hsl(264 15% 62%)',
+	Clinic: 'hsl(124, 12%, 45%)',
+	Procedures: 'hsl(29 53% 61%)',
+	ICU: 'hsl(208 27% 53%)',
+	Consult: 'hsl(337 22% 63%)',
+	MISC: '#99999A',
 
 	'MICU WS': 'hsl(208 27% 53%)',
 	'MICU HP': 'hsl(208 25% 55%)',
@@ -201,9 +206,17 @@ export const taskTypeColors: Record<string, string> = {
 	CVICU: 'hsl(208 17% 67%)',
 	'CVICU Night': 'hsl(208 15% 70%)',
 	'ICU - Others': 'hsl(208 13% 73%)',
+	Triage: 'hsl(208 10% 76%)',
+	PERT: 'hsl(208 8% 79%)',
 
 	'Consult WS': 'hsl(337 22% 63%)',
 	'Consult HP': 'hsl(337 20% 66%)',
+	'HP After Hours Pulm Call': 'hsl(337 18% 67%)',
+	'HP After Hours Pulm Call Weekend': 'hsl(337 16% 69%)',
+	'Night Pulm Attending': 'hsl(337 15% 80%)',
+	'Night Pulm Attending Weekend': 'hsl(337 13% 85%)',
+	'Faculty PFT Reader': 'hsl(337 10% 88%)',
+	'Faculty CPET Reader': 'hsl(337 8% 91%)',
 
 	'Procedures WS GETA': 'hsl(29 53% 61%)',
 	'Procedures WS MS': 'hsl(29 51% 65%)',
@@ -216,8 +229,7 @@ export const taskTypeColors: Record<string, string> = {
 	'Clinic Lex': 'hsl(124, 10%, 49%)',
 	'Clinic HP': 'hsl(120, 8%, 53%)',
 	'Clinic Alleghany': 'hsl(117, 6%, 59%)',
-	'Clinic Virtual': 'hsl(113, 6%, 63%)',
-	MISC: '#99999A'
+	'Clinic Virtual': 'hsl(113, 6%, 63%)'
 };
 
 export function getTaskTypeData(
@@ -226,13 +238,8 @@ export function getTaskTypeData(
 ): TaskTypeChart[] {
 	if (!analysis) return [];
 
-	const categories = taskCategories.filter((category) => {
-		if (selectedSuperCategory === 'All') return true;
-		return category.superCategory === selectedSuperCategory;
-	});
-	const categoryNames = categories.map((category) => category.name);
-
 	const totals: Record<string, number> = {};
+	const isMisc = selectedSuperCategory === 'MISC';
 
 	for (const [taskName, stats] of Object.entries(analysis.byTask)) {
 		// Remove Weekend suffix to find the original task definition
@@ -242,9 +249,25 @@ export function getTaskTypeData(
 		if (!task) continue;
 
 		const taskType = task.taskType.name;
-		if (!categoryNames.includes(taskType)) continue; // only for tasks that belong to supercategory
+		//   if (!categoryNames.includes(taskType)) continue; // only for tasks that belong to supercategory
+		const category = taskCategories.find((c) => c.name === taskType);
+		if (!category) continue;
 
-		totals[taskType] = (totals[taskType] ?? 0) + stats.weightedShift;
+		// Filter by selected supercategory
+		if (selectedSuperCategory !== 'All' && category.superCategory !== selectedSuperCategory)
+			continue;
+
+		// Group by supercategory for All, otherwise by task category
+		const key =
+			selectedSuperCategory === 'All'
+				? category.superCategory
+				: isMisc && taskType === 'MISC'
+					? taskName
+					: category.name;
+
+		const value = isMisc && taskType === 'MISC' ? stats.shift : stats.weightedShift;
+
+		totals[key] = (totals[key] ?? 0) + value;
 	}
 
 	const totalWeightedShifts = Object.values(totals).reduce((sum, value) => sum + value, 0);

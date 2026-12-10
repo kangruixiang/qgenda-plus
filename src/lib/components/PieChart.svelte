@@ -41,6 +41,6 @@
 			</div>
 		</div>
 	{:else}
-		<p class="text-sm opacity-60">No data available.</p>
+		<p class="text-sm opacity-60 h-87.5 flex items-center justify-center">No data available.</p>
 	{/if}
 </div>
