@@ -15,6 +15,8 @@ export type TaskCategory =
 	| 'MICU HP'
 	| 'MICU Lex'
 	| 'ICU - Others'
+	| 'CVICU'
+	| 'CVICU Night'
 	| 'Consult WS'
 	| 'Consult HP'
 	| 'BEAC'
@@ -45,6 +47,8 @@ export const taskCategories: { name: TaskCategory; superCategory: SuperCategory 
 	{ name: 'MICU HP', superCategory: 'ICU' },
 	{ name: 'MICU Lex', superCategory: 'ICU' },
 	{ name: 'ICU - Others', superCategory: 'ICU' },
+	{ name: 'CVICU', superCategory: 'ICU' },
+	{ name: 'CVICU Night', superCategory: 'ICU' },
 	{ name: 'BEAC', superCategory: 'MISC' },
 	{ name: 'Consult WS', superCategory: 'Consult' },
 	{ name: 'Consult HP', superCategory: 'Consult' },

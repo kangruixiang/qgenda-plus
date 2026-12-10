@@ -14,7 +14,7 @@ export const tasks: Task[] = [
 		name: 'ANES CV ICU Att D',
 		displayName: 'CVICU',
 		taskType: {
-			name: 'ICU - Others',
+			name: 'CVICU',
 			weight: 0.9,
 			hours: 12
 		},
@@ -24,7 +24,7 @@ export const tasks: Task[] = [
 		name: 'ANES CV ICU Att N',
 		displayName: 'CVICU Night',
 		taskType: {
-			name: 'ICU - Others',
+			name: 'CVICU Night',
 			weight: 0.9,
 			hours: 12
 		},

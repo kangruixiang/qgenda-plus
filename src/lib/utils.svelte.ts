@@ -191,26 +191,32 @@ export function getFilteredAnalysis(
 }
 
 export const taskTypeColors: Record<string, string> = {
-	Admin: '#9B8FAD',
-	'MICU WS': '#6689A8',
-	'ICU - Others': '#6777a8',
-	'MICU HP': '#7093a9',
-	'MICU Lex': '#749aaa',
-	'Consult WS': '#B58B9B',
-	'Consult HP': '#b996a4',
-	BEAC: '#ba7878',
-	'MICU Night': '#5e81a6',
-	'MICU Night HP': '#5978a6',
-	'Procedures WS GETA': '#D19A68',
-	'Procedures WS MS': '#d4a57a',
-	'Procedures HP': '#d8b18c',
-	'Clinic Virtual': '#8e968d',
-	'Clinic WS': '#658167',
-	'Clinic GSO': '#6d866e',
-	'Clinic Alleghany': '#7a8b7b',
-	'Clinic Lex': '#7e8d7f',
-	'Clinic HP': '#838f83',
-	'Clinic DMC': '#879088',
+	Admin: 'hsl(264 15% 62%)',
+
+	'MICU WS': 'hsl(208 27% 53%)',
+	'MICU HP': 'hsl(208 25% 55%)',
+	'MICU Lex': 'hsl(208 23% 58%)',
+	'MICU Night': 'hsl(208 21% 61%)',
+	'MICU Night HP': 'hsl(208 19% 64%)',
+	CVICU: 'hsl(208 17% 67%)',
+	'CVICU Night': 'hsl(208 15% 70%)',
+	'ICU - Others': 'hsl(208 13% 73%)',
+
+	'Consult WS': 'hsl(337 22% 63%)',
+	'Consult HP': 'hsl(337 20% 66%)',
+
+	'Procedures WS GETA': 'hsl(29 53% 61%)',
+	'Procedures WS MS': 'hsl(29 51% 65%)',
+	'Procedures HP': 'hsl(29 49% 70%)',
+	BEAC: 'hsl(29 44% 73%)',
+
+	'Clinic GSO': 'hsl(124, 16%, 39%)',
+	'Clinic DMC': 'hsl(124, 14%, 42%)',
+	'Clinic WS': 'hsl(124, 12%, 45%)',
+	'Clinic Lex': 'hsl(124, 10%, 49%)',
+	'Clinic HP': 'hsl(120, 8%, 53%)',
+	'Clinic Alleghany': 'hsl(117, 6%, 59%)',
+	'Clinic Virtual': 'hsl(113, 6%, 63%)',
 	MISC: '#99999A'
 };
 
