@@ -49,7 +49,7 @@ export const taskCategories: { name: TaskCategory; superCategory: SuperCategory 
 	{ name: 'ICU - Others', superCategory: 'ICU' },
 	{ name: 'CVICU', superCategory: 'ICU' },
 	{ name: 'CVICU Night', superCategory: 'ICU' },
-	{ name: 'BEAC', superCategory: 'MISC' },
+	{ name: 'BEAC', superCategory: 'Procedures' },
 	{ name: 'Consult WS', superCategory: 'Consult' },
 	{ name: 'Consult HP', superCategory: 'Consult' },
 	{ name: 'MICU Night', superCategory: 'ICU' },

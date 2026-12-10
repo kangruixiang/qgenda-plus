@@ -43,7 +43,7 @@ export const tasks: Task[] = [
 		name: 'BEAC',
 		displayName: 'BEAC',
 		taskType: {
-			name: 'MISC',
+			name: 'BEAC',
 			weight: 0.4,
 			hours: 12
 		}
