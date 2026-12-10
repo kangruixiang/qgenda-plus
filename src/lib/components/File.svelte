@@ -24,56 +24,58 @@
 	let selectedStaff = $state('');
 </script>
 
-<fieldset class="fieldset">
-	<div>
-		<legend class="fieldset-legend">Upload Qgenda CSV export below:</legend>
-		<input
-			type="file"
-			class="file-input"
-			accept=".csv"
-			onchange={(event) => {
-				data.handleFile(event);
-				showSecondScheduleUpload = true;
-			}}
-		/>
-	</div>
-
-	{#if showFileNames}
-		<div>
-			<legend class="fieldset-legend">Schedule One Name</legend>
-			<input type="text" class="input" bind:value={scheduleName} />
-		</div>
-	{/if}
-</fieldset>
-
-{#if showSecondScheduleUpload}
+<div class="grid grid-cols-2">
 	<fieldset class="fieldset">
 		<div>
-			<legend class="fieldset-legend">Upload optional second schedule for comparison</legend>
+			<legend class="fieldset-legend">Upload Qgenda CSV export below:</legend>
 			<input
 				type="file"
 				class="file-input"
 				accept=".csv"
 				onchange={(event) => {
-					data2.handleFile(event);
-					showFileNames = true;
-					isSecondSchedule = true;
-					if (selectedStaff) {
-						data2.analyzeStaff();
-						refreshYear();
-					}
+					data.handleFile(event);
+					showSecondScheduleUpload = true;
 				}}
 			/>
 		</div>
 
 		{#if showFileNames}
 			<div>
-				<legend class="fieldset-legend">Schedule Two Name</legend>
-				<input type="text" class="input" bind:value={scheduleTwoName} />
+				<legend class="fieldset-legend">Schedule One Name</legend>
+				<input type="text" class="input" bind:value={scheduleName} />
 			</div>
 		{/if}
 	</fieldset>
-{/if}
+
+	{#if showSecondScheduleUpload}
+		<fieldset class="fieldset">
+			<div>
+				<legend class="fieldset-legend">Upload optional second schedule for comparison</legend>
+				<input
+					type="file"
+					class="file-input"
+					accept=".csv"
+					onchange={(event) => {
+						data2.handleFile(event);
+						showFileNames = true;
+						isSecondSchedule = true;
+						if (selectedStaff) {
+							data2.analyzeStaff();
+							refreshYear();
+						}
+					}}
+				/>
+			</div>
+
+			{#if showFileNames}
+				<div>
+					<legend class="fieldset-legend">Schedule Two Name</legend>
+					<input type="text" class="input" bind:value={scheduleTwoName} />
+				</div>
+			{/if}
+		</fieldset>
+	{/if}
+</div>
 
 {#if data.staffNames.length > 0}
 	<fieldset class="fieldset">

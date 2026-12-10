@@ -165,14 +165,14 @@
 	{/if} -->
 
 	{#if isSecondSchedule}
-		<div class="px-golden-lg">
-			<div class="flex items-center gap-golden-sm">
-				{scheduleName}:
-				<div class="h-4 w-4 rounded-sm bg-primary"></div>
+		<div class="px-golden-lg flex flex-col gap-golden-md">
+			<div class="flex items-center gap-golden-md">
+				<div class="h-5 w-5 rounded-sm bg-primary"></div>
+				{scheduleName}
 			</div>
-			<div class="flex items-center gap-golden-sm">
-				{scheduleTwoName}:
-				<div class="h-4 w-4 rounded-sm bg-primary/30"></div>
+			<div class="flex items-center gap-golden-md">
+				<div class="h-5 w-5 rounded-sm bg-primary/30"></div>
+				{scheduleTwoName}
 			</div>
 		</div>
 	{/if}
