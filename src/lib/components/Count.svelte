@@ -16,6 +16,12 @@
 		scheduleName: string;
 		scheduleTwoName: string;
 		isSecondSchedule: boolean;
+		quarterDateRange:
+			| {
+					start: string;
+					end: string;
+			  }
+			| undefined;
 	};
 
 	let {
@@ -25,7 +31,8 @@
 		comparisonAnalysis,
 		scheduleName,
 		scheduleTwoName,
-		isSecondSchedule
+		isSecondSchedule,
+		quarterDateRange
 	}: Props = $props();
 
 	let taskWeights = $state(
@@ -52,19 +59,9 @@
 		return updated;
 	});
 
-	const taskDisplayNames = Object.fromEntries(
-		tasks.flatMap((task) => [
-			[task.name, task.displayName],
-			...(task.separateWeekend ? [[`${task.name} Weekend`, `${task.displayName} Weekend`]] : [])
-		])
-	);
+	const taskDisplayNames = Object.fromEntries(tasks.map((task) => [task.name, task.displayName]));
 
-	const taskComments = Object.fromEntries(
-		tasks.flatMap((task) => [
-			[task.name, task.comments],
-			...(task.separateWeekend ? [[`${task.name} Weekend`, task.comments]] : [])
-		])
-	);
+	const taskComments = Object.fromEntries(tasks.map((task) => [task.name, task.comments]));
 
 	let combinedTasks = $derived.by(() => {
 		const taskNames = new Set([
@@ -113,7 +110,12 @@
 
 <div class="card card-lg">
 	{#if selectedYear !== 'All'}
-		<h2 class="card-title mx-golden-lg mt-golden-xl">{selectedYear} - {selectedQuarter}</h2>
+		<h2 class="card-title mt-golden-xl">{selectedYear} - {selectedQuarter}</h2>
+		{#if quarterDateRange}
+			<div class="text-base-content/70 font-light">
+				{quarterDateRange.start} - {quarterDateRange.end}
+			</div>
+		{/if}
 	{/if}
 
 	<!-- <label class="label my-golden-md"
@@ -142,11 +144,18 @@
 	{:else}
 		<div class="grid md:grid-cols-3 gap-golden-md mt-golden-lg">
 			<div>
-				<Total {totalShifts} {comparisonTotalShifts} {isComparing} {differenceDays} />
+				<Total
+					{totalShifts}
+					{comparisonTotalShifts}
+					{isComparing}
+					{differenceDays}
+					{scheduleName}
+					{scheduleTwoName}
+				/>
 				<FilterCategory bind:selectedSuperCategory />
 			</div>
 			<div class="col-span-2 p-golden-md">
-				<PieChart data={taskTypeData} title="" />
+				<PieChart data={taskTypeData} title="" {selectedYear} />
 			</div>
 		</div>
 	{/if}
@@ -190,7 +199,6 @@
 		{#each combinedTasks as { taskName, displayName, item, comparisonItem, comment }, i (taskName)}
 			{@const percent = maxShift ? ((item?.shift ?? 0) / maxShift) * 100 : 0}
 			{@const comparisonPercent = maxShift ? ((comparisonItem?.shift ?? 0) / maxShift) * 100 : 0}
-			{@const baseTaskName = taskName.replace(/ Weekend$/, '')}
 
 			<!-- {@const newItem = data.futureTaskObject[i]} -->
 
@@ -208,12 +216,12 @@
 							class={`bg-primary px-golden-md pl-golden-lg h-full text-[#f4ebd7] flex min-w-6 items-center justify-end group-hover:text-[#fcf9f2] ${bgColor}`}
 							style={`width: ${percent}%`}
 						>
-							{#if shift >= 3 || Number.isInteger(shift)}
+							{#if shift >= 5 || Number.isInteger(shift)}
 								{Math.round(shift * 100) / 100}
 							{/if}
 						</div>
 
-						{#if shift < 3 && !Number.isInteger(shift)}
+						{#if shift < 5 && !Number.isInteger(shift)}
 							<div>
 								{shift}
 							</div>
@@ -254,7 +262,7 @@
 						min="0"
 						max="5"
 						step="0.5"
-						bind:value={taskWeights[baseTaskName]}
+						bind:value={taskWeights[taskName]}
 						title="days"
 					/>
 				</div>
@@ -287,6 +295,7 @@
 			</div>
 		{/each}
 	</div>
+	<div class="my-golden-xl h-4 bg-base-200 rounded-md 2xl:mb-golden-4xl"></div>
 </div>
 <!-- <div class="flex w-full">
 			<div class="flex-1"></div>

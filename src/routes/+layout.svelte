@@ -4,7 +4,7 @@
 </script>
 
 <div
-	class="my-20 font-display p-golden-md md:p-golden-xl max-w-5xl 2xl:max-w-6xl mx-auto rounded-lg"
+	class="2xl:my-0 my-10 font-display md:p-golden-xl xl:p-golden-3xl 2xl:p-0 max-w-6xl 2xl:max-w-none mx-auto rounded-lg"
 >
 	{@render children()}
 </div>

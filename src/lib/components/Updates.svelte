@@ -9,6 +9,13 @@
 	</div>
 	<div class="collapse-content bg-base-200 prose max-w-none">
 		<div class="prose p-golden-lg">
+			<h4>12/13/2026</h4>
+			<ul>
+				<li>Added separate weekend weights</li>
+				<li>Fixed consult weekend counted as a separate shift.</li>
+				<li>Added 2 columns layout for larger screens.</li>
+				<li>Added quarter dates to make starting/ending dates clearer.</li>
+			</ul>
 			<h4>12/9/2026</h4>
 			<ul>
 				<li>Added more categories.</li>

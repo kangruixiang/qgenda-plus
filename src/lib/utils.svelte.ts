@@ -1,17 +1,16 @@
-import dayjs from 'dayjs';
 import Papa from 'papaparse';
 import { SvelteSet, SvelteMap, SvelteDate } from 'svelte/reactivity';
 
 import { analyzeTasks } from '$lib/analyze';
-import { tasks } from '$lib/definitions';
+import { tasks, taskTypeColors } from '$lib/definitions';
 import {
-	taskCategories,
 	type ScheduleRow,
 	type SuperCategory,
 	type TaskAnalysis,
 	type TaskStats,
 	type TaskTypeChart
 } from '$lib/types';
+import { taskCategories } from '$lib/definitions';
 
 export class FileHandlerState {
 	rows = $state<ScheduleRow[]>([]);
@@ -44,65 +43,18 @@ export class FileHandlerState {
 				this.staffNames = Array.from(
 					new SvelteSet(data.map((row: any) => row['Staff Last Name']).sort())
 				);
+
+				// Analyze using currently selected staff
+				if (this.selectedStaff) {
+					this.analyzeStaff();
+				}
 			}
 		});
 	};
 
 	analyzeStaff = () => {
 		this.analysisObject = analyzeTasks(this.rows, this.selectedStaff);
-	};
-
-	/**
-	// gets rows for selected staff and counts the tasks as well as total for each month
-	*/
-	getTaskCounts = () => {
-		this.taskCounts = {};
-		if (this.counts) this.counts.clear();
-
-		// gets all rows for selected staff
-		this.personRows = this.rows.filter((row: any) => row['Staff Last Name'] === this.selectedStaff);
-
-		// gets task counts for selected staff
-		for (const row of this.personRows) {
-			// for room 9 procedures with extra -
-			const originalTask = row['Task Abbreviation'].replace(/-$/, '').trim();
-
-			// checks if task is halfday
-			const task = originalTask.replace(/\s*\(?(AM|PM)\)?/, '');
-			const isHalfDay = task !== originalTask;
-
-			// adds weekend days separately
-			const date = dayjs(row['Schedule Date']);
-			const weekendTasks = [
-				'MICU A',
-				'MICU B',
-				'MICU C',
-				'MICU 0',
-				'MICU O',
-				'Lex ICU',
-				'Consults/PPT'
-			];
-
-			let finalTask = task;
-
-			if (weekendTasks.includes(task) && (date.day() === 0 || date.day() === 6)) {
-				finalTask = `${task} Weekend`;
-			}
-
-			// initiates task to 0 otherwise gets undefined
-			this.taskCounts[finalTask] ??= 0;
-
-			// count days and half days
-			this.taskCounts[finalTask] += isHalfDay ? 0.5 : 1;
-
-			// total the task count for each month
-			this.getMonthlyCount(row['Schedule Date'], finalTask, isHalfDay);
-		}
-
-		this.getTaskTotals(); // gets task totals for all year
-		this.getTaskObject(); // gets the array of tasks with counts for display
-		this.getTotalCount(); // gets total count for all tasks for person
-		this.getMonthsBetween(); // gets the months for heatmap
+		this.personRows = this.rows.filter((row) => row['Staff Last Name'] === this.selectedStaff);
 	};
 
 	getMonthlyCount = (inputDate: string, task: string, isHalfDay: boolean) => {
@@ -190,48 +142,6 @@ export function getFilteredAnalysis(
 	};
 }
 
-export const taskTypeColors: Record<string, string> = {
-	Admin: 'hsl(264 15% 62%)',
-	Clinic: 'hsl(124, 12%, 45%)',
-	Procedures: 'hsl(29 53% 61%)',
-	ICU: 'hsl(208 27% 53%)',
-	Consult: 'hsl(337 22% 63%)',
-	MISC: '#99999A',
-
-	'MICU WS': 'hsl(208 27% 53%)',
-	'MICU HP': 'hsl(208 25% 55%)',
-	'MICU Lex': 'hsl(208 23% 58%)',
-	'MICU Night': 'hsl(208 21% 61%)',
-	'MICU Night HP': 'hsl(208 19% 64%)',
-	CVICU: 'hsl(208 17% 67%)',
-	'CVICU Night': 'hsl(208 15% 70%)',
-	'ICU - Others': 'hsl(208 13% 73%)',
-	Triage: 'hsl(208 10% 76%)',
-	PERT: 'hsl(208 8% 79%)',
-
-	'Consult WS': 'hsl(337 22% 63%)',
-	'Consult HP': 'hsl(337 20% 66%)',
-	'HP After Hours Pulm Call': 'hsl(337 18% 67%)',
-	'HP After Hours Pulm Call Weekend': 'hsl(337 16% 69%)',
-	'Night Pulm Attending': 'hsl(337 15% 80%)',
-	'Night Pulm Attending Weekend': 'hsl(337 13% 85%)',
-	'Faculty PFT Reader': 'hsl(337 10% 88%)',
-	'Faculty CPET Reader': 'hsl(337 8% 91%)',
-
-	'Procedures WS GETA': 'hsl(29 53% 61%)',
-	'Procedures WS MS': 'hsl(29 51% 65%)',
-	'Procedures HP': 'hsl(29 49% 70%)',
-	BEAC: 'hsl(29 44% 73%)',
-
-	'Clinic GSO': 'hsl(124, 16%, 39%)',
-	'Clinic DMC': 'hsl(124, 14%, 42%)',
-	'Clinic WS': 'hsl(124, 12%, 45%)',
-	'Clinic Lex': 'hsl(124, 10%, 49%)',
-	'Clinic HP': 'hsl(120, 8%, 53%)',
-	'Clinic Alleghany': 'hsl(117, 6%, 59%)',
-	'Clinic Virtual': 'hsl(113, 6%, 63%)'
-};
-
 export function getTaskTypeData(
 	analysis: { byTask: Record<string, TaskStats> } | undefined,
 	selectedSuperCategory: SuperCategory
@@ -242,10 +152,7 @@ export function getTaskTypeData(
 	const isMisc = selectedSuperCategory === 'MISC';
 
 	for (const [taskName, stats] of Object.entries(analysis.byTask)) {
-		// Remove Weekend suffix to find the original task definition
-		const baseTaskName = taskName.replace(/ Weekend$/, '');
-
-		const task = tasks.find((t) => t.name === baseTaskName);
+		const task = tasks.find((t) => t.name === taskName);
 		if (!task) continue;
 
 		const taskType = task.taskType.name;

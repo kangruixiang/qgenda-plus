@@ -24,7 +24,7 @@
 	let selectedStaff = $state('');
 </script>
 
-<div class="grid grid-cols-2">
+<div class="grid grid-cols-2 2xl:grid-cols-1">
 	<fieldset class="fieldset">
 		<div>
 			<legend class="fieldset-legend">Upload Qgenda CSV export below:</legend>
@@ -59,10 +59,6 @@
 						data2.handleFile(event);
 						showFileNames = true;
 						isSecondSchedule = true;
-						if (selectedStaff) {
-							data2.analyzeStaff();
-							refreshYear();
-						}
 					}}
 				/>
 			</div>

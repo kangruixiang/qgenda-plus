@@ -4,10 +4,11 @@
 
 	type Props = {
 		data: TaskTypeChart[] | undefined;
-		title: string;
+		// title: string;
+		selectedYear: string;
 	};
 
-	let { data, title }: Props = $props();
+	let { data, selectedYear }: Props = $props();
 </script>
 
 <div class="space-y-3 my-golden-xl">
@@ -42,5 +43,8 @@
 		</div>
 	{:else}
 		<p class="text-sm opacity-60 h-87.5 flex items-center justify-center">No data available.</p>
+	{/if}
+	{#if selectedYear === 'All'}
+		<div class="text-center text-sm opacity-60">Tasks below 5% are hidden.</div>
 	{/if}
 </div>

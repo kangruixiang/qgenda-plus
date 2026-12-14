@@ -1,10 +1,47 @@
 import dayjs from 'dayjs';
-import type { TaskStats, TaskAnalysis } from './types';
-import { normalizeTask } from './normalize';
+import type { TaskStats, TaskAnalysis, CountAnalysis, NormalizedTask } from './types';
+import { tasks } from '$lib/definitions';
 
 import quarterOfYear from 'dayjs/plugin/quarterOfYear';
 
 dayjs.extend(quarterOfYear);
+
+/**
+	// normalizes and formats tasks from excel
+	*/
+function normalizeTask(taskName: string): NormalizedTask | undefined {
+	// const original = taskName.replace(/-$/, '').trim();
+
+	const isHalfDay = /\b(AM|PM)\b/i.test(taskName);
+
+	const name = taskName
+		.replace(/\b(AM|PM)\b/gi, '')
+		.replace(/\b\d{1,2}[ap]\s*-\s*\d{1,2}[ap]\b/gi, '')
+		.replace(/-/g, ' ')
+		.replace(/\(\s*\)/g, '')
+		.replace(/\s+/g, ' ')
+		.trim();
+
+	const taskAliases: Record<string, string> = {
+		'HP Hospital ICU Day 1 PCCM': 'HP Hospital ICU',
+		'HP Hospital ICU Day 1 PCCM Weekend': 'HP Hospital ICU Weekend',
+		'HP Hospital ICU Day 2 PCCM': 'HP Hospital ICU',
+		'HP Hospital ICU Day 2 PCCM Weekend': 'HP Hospital ICU Weekend',
+		'HP Hospital ICU Night PCCM': 'HP Hospital ICU Night',
+		'HP Hospital ICU Night PCCM Weekend': 'HP Hospital ICU Night Weekend'
+	};
+
+	const canonicalName = taskAliases[name] ?? name;
+
+	const task = tasks.find((t) => t.name === canonicalName);
+
+	if (!task) return undefined;
+
+	return {
+		task,
+		isHalfDay
+	};
+}
 
 const createStats = (): TaskStats => ({
 	shift: 0,
@@ -38,16 +75,14 @@ export function analyzeTasks(rows: any[], selectedStaff: string): TaskAnalysis {
 		if (!date.isValid()) continue;
 
 		const shift = isHalfDay ? 0.5 : 1;
-		const weight = task.taskType.weight;
 		const hours = task.taskType.hours;
-
-		const year = date.format('YYYY');
-		const quarter = `Q${date.quarter()}`;
-
-		const category = task.taskType.name;
+		const weight = task.taskType.weight;
 
 		const isWeekend = date.day() === 0 || date.day() === 6;
 		const taskName = task.separateWeekend && isWeekend ? `${task.name} Weekend` : task.name;
+
+		const year = date.format('YYYY');
+		const quarter = `Q${date.quarter()}`;
 
 		// Initialize year
 		result.years[year] ??= {
@@ -99,15 +134,12 @@ export function cloneAnalysis<T>(obj: T): T {
 	return obj;
 }
 
-export type CountAnalysis = {
-	total: TaskStats;
-	byTask: Record<string, TaskStats>;
-};
-
-export function recalculateSection(section: CountAnalysis, taskWeights: Record<string, number>) {
+export function recalculateSection(
+	section: CountAnalysis,
+	taskWeights: Record<string, TaskWeights>
+) {
 	for (const [taskName, stats] of Object.entries(section.byTask)) {
-		const baseTaskName = taskName.replace(/ Weekend$/, '');
-		const weight = taskWeights[baseTaskName] ?? 1;
+		const weight = taskWeights[taskName];
 
 		stats.weightedShift = stats.shift * weight;
 	}
@@ -135,4 +167,26 @@ export function recalculateWeights(
 	}
 
 	return updated;
+}
+
+export function getQuarterDateRange(
+	rows: Record<string, any>[],
+	year: string | number,
+	quarter: string | number
+) {
+	const quarterNumber = Number(String(quarter).replace('Q', ''));
+
+	const dates = rows
+		.map((row) => dayjs(row['Schedule Date']))
+		.filter(
+			(date) => date.isValid() && date.year() === Number(year) && date.quarter() === quarterNumber
+		)
+		.sort((a, b) => a.valueOf() - b.valueOf());
+
+	if (!dates.length) return undefined;
+
+	return {
+		start: dates[0].format('M/D/YYYY'),
+		end: dates[dates.length - 1].format('M/D/YYYY')
+	};
 }

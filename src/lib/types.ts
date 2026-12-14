@@ -20,7 +20,7 @@ export type TaskCategory =
 	| 'Consult WS'
 	| 'Consult HP'
 	| 'BEAC'
-	| 'MICU Night'
+	| 'MICU Night WS'
 	| 'MICU Night HP'
 	| 'Procedures WS GETA'
 	| 'Procedures WS MS'
@@ -37,37 +37,7 @@ export type TaskCategory =
 	| 'All';
 
 export const superCategories = ['ICU', 'Consult', 'Procedures', 'Clinic', 'MISC', 'All'] as const;
-
 export type SuperCategory = (typeof superCategories)[number];
-
-export const taskCategories: { name: TaskCategory; superCategory: SuperCategory }[] = [
-	{ name: 'All', superCategory: 'All' },
-	{ name: 'Admin', superCategory: 'MISC' },
-	{ name: 'MICU WS', superCategory: 'ICU' },
-	{ name: 'MICU HP', superCategory: 'ICU' },
-	{ name: 'MICU Lex', superCategory: 'ICU' },
-	{ name: 'ICU - Others', superCategory: 'ICU' },
-	{ name: 'CVICU', superCategory: 'ICU' },
-	{ name: 'CVICU Night', superCategory: 'ICU' },
-	{ name: 'BEAC', superCategory: 'Procedures' },
-	{ name: 'Consult WS', superCategory: 'Consult' },
-	{ name: 'Consult HP', superCategory: 'Consult' },
-	{ name: 'MICU Night', superCategory: 'ICU' },
-	{ name: 'MICU Night HP', superCategory: 'ICU' },
-	{ name: 'Procedures WS GETA', superCategory: 'Procedures' },
-	{ name: 'Procedures WS MS', superCategory: 'Procedures' },
-	{ name: 'Procedures HP', superCategory: 'Procedures' },
-	{ name: 'Clinic Virtual', superCategory: 'Clinic' },
-	{ name: 'Clinic WS', superCategory: 'Clinic' },
-	{ name: 'Clinic WS', superCategory: 'Clinic' },
-	{ name: 'Clinic HP', superCategory: 'Clinic' },
-	{ name: 'Clinic GSO', superCategory: 'Clinic' },
-	{ name: 'Clinic Alleghany', superCategory: 'Clinic' },
-	{ name: 'Clinic Lex', superCategory: 'Clinic' },
-	{ name: 'Clinic HP', superCategory: 'Clinic' },
-	{ name: 'Clinic DMC', superCategory: 'Clinic' },
-	{ name: 'MISC', superCategory: 'MISC' }
-];
 
 export type TaskType = {
 	name: TaskCategory;
@@ -81,17 +51,6 @@ export type TaskTypeChart = {
 	value: number;
 };
 
-export type TaskStats = {
-	shift: number;
-	weightedShift: number;
-	hours: number;
-};
-
-export type CountAnalysis = {
-	total: TaskStats;
-	byTask: Record<string, TaskStats>;
-};
-
 export type TaskAnalysis = {
 	total: TaskStats;
 	byTask: Record<string, TaskStats>;
@@ -102,9 +61,15 @@ export type Task = {
 	name: string;
 	displayName: string;
 	taskType: TaskType;
-	separateWeekend?: boolean;
 	separateHalfDay?: boolean;
 	comments?: string;
+	separateWeekend?: boolean;
+};
+
+export type TaskStats = {
+	shift: number;
+	weightedShift: number;
+	hours: number;
 };
 
 export type PeriodStats = {
@@ -116,4 +81,9 @@ export type YearStats = {
 	total: TaskStats;
 	byTask: Record<string, TaskStats>;
 	quarters: Record<string, PeriodStats>;
+};
+
+export type CountAnalysis = {
+	total: TaskStats;
+	byTask: Record<string, TaskStats>;
 };
