@@ -3,6 +3,10 @@
 		totalShifts: number;
 		comparisonTotalShifts: number;
 		differenceDays: number;
+		weekendShifts: number;
+		nightShifts: number;
+		comparisonNightShifts: number;
+		comparisonWeekendShifts: number;
 		isComparing: boolean;
 		scheduleName: string;
 		scheduleTwoName: string;
@@ -14,9 +18,32 @@
 		differenceDays,
 		isComparing,
 		scheduleName,
-		scheduleTwoName
+		scheduleTwoName,
+		weekendShifts,
+		nightShifts,
+		comparisonNightShifts,
+		comparisonWeekendShifts
 	}: Props = $props();
 </script>
+
+{#snippet renderWeekendNight(wkndShift: number, nightshift: number)}
+	<div class="grid grid-cols-2 justify-between mt-golden-xl">
+		<div>
+			<div class="text-lg">Weekends</div>
+			<div>
+				<span class="text-3xl">{Math.round(wkndShift * 100) / 100}</span>
+				<span class="text-xs font-semibold text-base-content/50">shifts</span>
+			</div>
+		</div>
+		<div class="text-right">
+			<div class="text-lg">Nights</div>
+			<div>
+				<span class="text-3xl">{Math.round(nightshift * 100) / 100}</span>
+				<span class="text-xs font-semibold text-base-content/50">shifts</span>
+			</div>
+		</div>
+	</div>
+{/snippet}
 
 <div>
 	{#if !isComparing}
@@ -35,6 +62,7 @@
 					<span class="text-xs font-semibold text-base-content/50">shifts</span>
 				</div>
 			{/if}
+			{@render renderWeekendNight(weekendShifts, nightShifts)}
 		</div>
 	{:else}
 		<div class="grid grid-cols-2 gap-golden-4xl">
@@ -46,6 +74,7 @@
 
 					<span class="text-6xl">{Math.round(totalShifts * 100) / 100}</span>
 					<span class="text-xs font-semibold text-base-content/50">shifts</span>
+					{@render renderWeekendNight(weekendShifts, nightShifts)}
 				</div>
 			{/if}
 
@@ -66,6 +95,7 @@
 					{:else if differenceDays === 0}
 						<span class="text-xs font-semibold text-base-content/50">shifts</span>
 					{/if}
+					{@render renderWeekendNight(comparisonWeekendShifts, comparisonNightShifts)}
 				</div>
 			{/if}
 		</div>

@@ -102,11 +102,23 @@
 	let totalShifts = $derived(adjustedAnalysis?.total.weightedShift ?? 0);
 	let comparisonTotalShifts = $derived(adjustedComparisonAnalysis?.total?.weightedShift ?? 0);
 	let differenceDays = $derived(comparisonTotalShifts - totalShifts);
+	let weekendShifts = $derived(adjustedAnalysis?.total.weekendWeightedShift ?? 0);
+	let comparisonWeekendShifts = $derived(
+		adjustedComparisonAnalysis?.total.weekendWeightedShift ?? 0
+	);
+	let nightShifts = $derived(adjustedAnalysis?.total.nightWeightedShift ?? 0);
+	let comparisonNightShifts = $derived(adjustedComparisonAnalysis?.total.nightWeightedShift ?? 0);
 
 	// for charts
 	let taskTypeData = $derived(getTaskTypeData(analysis, selectedSuperCategory));
 	let comparisonTaskTypeData = $derived(getTaskTypeData(comparisonAnalysis, selectedSuperCategory));
 </script>
+
+<!-- {#if adjustedAnalysis}
+	<pre>
+        {JSON.stringify(adjustedAnalysis, null, 2)}
+    </pre>
+{/if} -->
 
 <div class="card card-lg">
 	{#if selectedYear !== 'All'}
@@ -132,11 +144,15 @@
 				{differenceDays}
 				{scheduleName}
 				{scheduleTwoName}
+				{weekendShifts}
+				{nightShifts}
+				{comparisonWeekendShifts}
+				{comparisonNightShifts}
 			/>
 
 			<div class="grid grid-cols-2 gap-golden-md mt-golden-xl p-golden-md">
-				<PieChart data={taskTypeData} title={scheduleName} />
-				<PieChart data={comparisonTaskTypeData} title={scheduleTwoName} />
+				<PieChart data={taskTypeData} {selectedYear} />
+				<PieChart data={comparisonTaskTypeData} {selectedYear} />
 			</div>
 
 			<FilterCategory bind:selectedSuperCategory />
@@ -151,27 +167,18 @@
 					{differenceDays}
 					{scheduleName}
 					{scheduleTwoName}
+					{weekendShifts}
+					{nightShifts}
+					{comparisonWeekendShifts}
+					{comparisonNightShifts}
 				/>
 				<FilterCategory bind:selectedSuperCategory />
 			</div>
 			<div class="col-span-2 p-golden-md">
-				<PieChart data={taskTypeData} title="" {selectedYear} />
+				<PieChart data={taskTypeData} {selectedYear} />
 			</div>
 		</div>
 	{/if}
-
-	<!-- {#if isSecondSchedule}
-		<div class="flex items-center gap-golden-lg mx-golden-lg mt-golden-xl">
-			<div class="flex items-center gap-golden-sm">
-				{scheduleName}:
-				<div class="h-4 w-4 rounded-sm bg-primary"></div>
-			</div>
-			<div class="flex items-center gap-golden-sm">
-				{scheduleTwoName}:
-				<div class="h-4 w-4 rounded-sm bg-primary/30"></div>
-			</div>
-		</div>
-	{/if} -->
 
 	{#if isSecondSchedule}
 		<div class="px-golden-lg flex flex-col gap-golden-md">

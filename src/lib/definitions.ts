@@ -27,7 +27,8 @@ export const tasks: Task[] = [
 			name: 'CVICU Night',
 			weight: 0.9,
 			hours: 12
-		}
+		},
+		isWeekend: true
 	},
 	{
 		name: 'ANES CV ICU Att N',
@@ -37,6 +38,7 @@ export const tasks: Task[] = [
 			weight: 0.9,
 			hours: 12
 		},
+		isNight: true,
 		separateWeekend: true
 	},
 	{
@@ -46,7 +48,9 @@ export const tasks: Task[] = [
 			name: 'CVICU Night',
 			weight: 0.9,
 			hours: 12
-		}
+		},
+		isWeekend: true,
+		isNight: true
 	},
 	{
 		name: 'ASC',
@@ -119,7 +123,8 @@ export const tasks: Task[] = [
 			name: 'Consult WS',
 			weight: 0,
 			hours: 12
-		}
+		},
+		isWeekend: true
 	},
 	{
 		name: 'CTICU',
@@ -138,7 +143,8 @@ export const tasks: Task[] = [
 			name: 'ICU - Others',
 			weight: 0.9,
 			hours: 12
-		}
+		},
+		isWeekend: true
 	},
 	{
 		name: 'DMC',
@@ -204,7 +210,8 @@ export const tasks: Task[] = [
 			name: 'MISC',
 			weight: 0,
 			hours: 12
-		}
+		},
+		isWeekend: true
 	},
 	{
 		name: 'HP Hospital ICU',
@@ -214,8 +221,8 @@ export const tasks: Task[] = [
 			weight: 0.9,
 			hours: 12
 		},
-		separateWeekend: true,
-		comments: 'This is combined with HP ICU Day 1 PCCM and Day 2 PCCM'
+		comments: 'This is combined with HP ICU Day 1 PCCM and Day 2 PCCM',
+		separateWeekend: true
 	},
 	{
 		name: 'HP Hospital ICU Weekend',
@@ -224,7 +231,8 @@ export const tasks: Task[] = [
 			name: 'MICU HP',
 			weight: 0.9,
 			hours: 12
-		}
+		},
+		isWeekend: true
 	},
 	{
 		name: 'HP Hospital ICU Day 1 PCCM',
@@ -243,7 +251,8 @@ export const tasks: Task[] = [
 			name: 'MICU HP',
 			weight: 0.9,
 			hours: 12
-		}
+		},
+		isWeekend: true
 	},
 	{
 		name: 'HP Hospital ICU Day 2 PCCM',
@@ -262,7 +271,8 @@ export const tasks: Task[] = [
 			name: 'MICU HP',
 			weight: 0.9,
 			hours: 12
-		}
+		},
+		isWeekend: true
 	},
 	{
 		name: 'HP Hospital ICU Night',
@@ -273,6 +283,7 @@ export const tasks: Task[] = [
 			hours: 12
 		},
 		comments: 'This is combined with HP ICU Night PCCM',
+		isNight: true,
 		separateWeekend: true
 	},
 	{
@@ -283,7 +294,9 @@ export const tasks: Task[] = [
 			weight: 1.25,
 			hours: 12
 		},
-		comments: 'This is combined with HP ICU Night PCCM'
+		comments: 'This is combined with HP ICU Night PCCM',
+		isWeekend: true,
+		isNight: true
 	},
 	{
 		name: 'HP Hospital ICU Night PCCM',
@@ -293,6 +306,7 @@ export const tasks: Task[] = [
 			weight: 1.25,
 			hours: 12
 		},
+		isNight: true,
 		separateWeekend: true
 	},
 	{
@@ -302,11 +316,13 @@ export const tasks: Task[] = [
 			name: 'MICU Night HP',
 			weight: 1.25,
 			hours: 12
-		}
+		},
+		isWeekend: true,
+		isNight: true
 	},
 	{
 		name: 'HP Proc',
-		displayName: 'PPT - HP',
+		displayName: 'PPT HP',
 		taskType: {
 			name: 'Procedures HP',
 			weight: 1,
@@ -330,7 +346,8 @@ export const tasks: Task[] = [
 			name: 'Consult HP',
 			weight: 0.5,
 			hours: 12
-		}
+		},
+		isWeekend: true
 	},
 	{
 		name: 'HP CC',
@@ -376,7 +393,8 @@ export const tasks: Task[] = [
 			name: 'MICU Lex',
 			weight: 0.9,
 			hours: 12
-		}
+		},
+		isWeekend: true
 	},
 	{
 		name: 'MICU 0',
@@ -395,7 +413,8 @@ export const tasks: Task[] = [
 			name: 'MICU WS',
 			weight: 0.9,
 			hours: 12
-		}
+		},
+		isWeekend: true
 	},
 	{
 		name: 'MICU A',
@@ -414,7 +433,8 @@ export const tasks: Task[] = [
 			name: 'MICU WS',
 			weight: 0.9,
 			hours: 12
-		}
+		},
+		isWeekend: true
 	},
 	{
 		name: 'MICU B',
@@ -433,7 +453,8 @@ export const tasks: Task[] = [
 			name: 'MICU WS',
 			weight: 0.9,
 			hours: 12
-		}
+		},
+		isWeekend: true
 	},
 	{
 		name: 'MICU C',
@@ -452,7 +473,8 @@ export const tasks: Task[] = [
 			name: 'MICU WS',
 			weight: 0.9,
 			hours: 12
-		}
+		},
+		isWeekend: true
 	},
 	{
 		name: 'NICU',
@@ -471,7 +493,8 @@ export const tasks: Task[] = [
 			name: 'ICU - Others',
 			weight: 1,
 			hours: 12
-		}
+		},
+		isWeekend: true
 	},
 	{
 		name: 'Night MICU Attending',
@@ -481,6 +504,7 @@ export const tasks: Task[] = [
 			weight: 0.6,
 			hours: 12
 		},
+		isNight: true,
 		separateWeekend: true
 	},
 	{
@@ -490,7 +514,9 @@ export const tasks: Task[] = [
 			name: 'MICU Night WS',
 			weight: 0.6,
 			hours: 12
-		}
+		},
+		isWeekend: true,
+		isNight: true
 	},
 	{
 		name: 'Night Pulm Attending',
@@ -500,6 +526,7 @@ export const tasks: Task[] = [
 			weight: 0,
 			hours: 12
 		},
+		isNight: true,
 		separateWeekend: true
 	},
 	{
@@ -509,7 +536,9 @@ export const tasks: Task[] = [
 			name: 'MISC',
 			weight: 0,
 			hours: 12
-		}
+		},
+		isWeekend: true,
+		isNight: true
 	},
 	{
 		name: 'PERT',

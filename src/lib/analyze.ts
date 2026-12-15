@@ -46,7 +46,9 @@ function normalizeTask(taskName: string): NormalizedTask | undefined {
 const createStats = (): TaskStats => ({
 	shift: 0,
 	weightedShift: 0,
-	hours: 0
+	hours: 0,
+	weekendWeightedShift: 0,
+	nightWeightedShift: 0
 });
 
 const addStats = (target: TaskStats, shift: number, weight: number, hours: number) => {
@@ -115,6 +117,18 @@ export function analyzeTasks(rows: any[], selectedStaff: string): TaskAnalysis {
 
 		addStats(quarterStats.total, shift, weight, hours);
 		addStats(quarterStats.byTask[taskName], shift, weight, hours);
+
+		if (isWeekend && task.isWeekend) {
+			result.total.weekendWeightedShift += shift * weight;
+			yearStats.total.weekendWeightedShift += shift * weight;
+			quarterStats.total.weekendWeightedShift += shift * weight;
+		}
+
+		if (isWeekend && task.isWeekend) {
+			result.total.nightWeightedShift += shift * weight;
+			yearStats.total.nightWeightedShift += shift * weight;
+			quarterStats.total.nightWeightedShift += shift * weight;
+		}
 	}
 
 	return result;
@@ -134,20 +148,36 @@ export function cloneAnalysis<T>(obj: T): T {
 	return obj;
 }
 
-export function recalculateSection(
-	section: CountAnalysis,
-	taskWeights: Record<string, TaskWeights>
-) {
+export function recalculateSection(section: CountAnalysis, taskWeights: Record<string, number>) {
+	let weekendWeightedShift = 0;
+	let nightWeightedShift = 0;
+
 	for (const [taskName, stats] of Object.entries(section.byTask)) {
 		const weight = taskWeights[taskName];
 
+		console.log('task weight', taskName, weight);
 		stats.weightedShift = stats.shift * weight;
+
+		const taskMap = Object.fromEntries(tasks.map((task) => [task.name, task]));
+
+		const task = taskMap[taskName];
+
+		if (task?.isWeekend) {
+			weekendWeightedShift += stats.weightedShift;
+		}
+
+		if (task?.isNight) {
+			nightWeightedShift += stats.weightedShift;
+		}
 	}
 
 	section.total.weightedShift = Object.values(section.byTask).reduce(
 		(sum, stats) => sum + stats.weightedShift,
 		0
 	);
+
+	section.total.weekendWeightedShift = weekendWeightedShift;
+	section.total.nightWeightedShift = nightWeightedShift;
 }
 
 export function recalculateWeights(

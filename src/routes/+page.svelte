@@ -7,6 +7,7 @@
 	import Updates from '$lib/components/Updates.svelte';
 	import Footer from '$lib/components/Footer.svelte';
 	import { getQuarterDateRange } from '$lib/analyze';
+	import ScheduleReport from '$lib/components/reports/ScheduleReport.svelte';
 
 	const data = new FileHandlerState();
 	const data2 = new FileHandlerState();
@@ -86,6 +87,8 @@
 			{/if}
 		</div>
 	</div>
+
+	<!-- <ScheduleReport analysis={data.analysisObject} /> -->
 
 	<div class="2xl:hidden">
 		<Footer />

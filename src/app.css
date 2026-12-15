@@ -20,9 +20,9 @@
 	--color-secondary: oklch(0.6836 0.0561 78.37);
 }
 
-/* * {
+/** {
 	border: 1px solid black;
-} */
+}*/
 
 @theme {
 	--font-display: 'Jost', 'sans-serif';

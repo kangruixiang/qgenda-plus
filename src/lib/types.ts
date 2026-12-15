@@ -62,14 +62,18 @@ export type Task = {
 	displayName: string;
 	taskType: TaskType;
 	separateHalfDay?: boolean;
-	comments?: string;
 	separateWeekend?: boolean;
+	comments?: string;
+	isWeekend?: boolean;
+	isNight?: boolean;
 };
 
 export type TaskStats = {
 	shift: number;
 	weightedShift: number;
 	hours: number;
+	weekendWeightedShift: number;
+	nightWeightedShift: number;
 };
 
 export type PeriodStats = {
