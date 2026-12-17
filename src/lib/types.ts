@@ -51,12 +51,6 @@ export type TaskTypeChart = {
 	value: number;
 };
 
-export type TaskAnalysis = {
-	total: TaskStats;
-	byTask: Record<string, TaskStats>;
-	years: Record<string, YearStats>;
-};
-
 export type Task = {
 	name: string;
 	displayName: string;
@@ -85,6 +79,12 @@ export type YearStats = {
 	total: TaskStats;
 	byTask: Record<string, TaskStats>;
 	quarters: Record<string, PeriodStats>;
+};
+
+export type TaskAnalysis = {
+	total: TaskStats;
+	byTask: Record<string, TaskStats>;
+	years: Record<string, YearStats>;
 };
 
 export type CountAnalysis = {

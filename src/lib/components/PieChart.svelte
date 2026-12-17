@@ -45,6 +45,6 @@
 		<p class="text-sm opacity-60 h-87.5 flex items-center justify-center">No data available.</p>
 	{/if}
 	{#if selectedYear === 'All'}
-		<div class="text-center text-sm opacity-60">Tasks below 5% are hidden.</div>
+		<div class="text-center text-sm opacity-60">Tasks below 1% are hidden.</div>
 	{/if}
 </div>

@@ -1,24 +1,19 @@
 <script lang="ts">
-	import type { FileHandlerState } from '$lib/utils.svelte';
+	import { getAnalysisState } from '$lib/state/analyze.svelte';
 
 	type Props = {
-		data: FileHandlerState;
-		data2: FileHandlerState;
 		scheduleName: string;
 		scheduleTwoName: string;
 		isSecondSchedule: boolean;
-		refreshYear: () => void;
 	};
 
 	let {
-		data,
-		data2,
 		scheduleName = $bindable(),
 		scheduleTwoName = $bindable(),
-		isSecondSchedule = $bindable(),
-		refreshYear
+		isSecondSchedule = $bindable()
 	}: Props = $props();
 
+	const analysis = getAnalysisState();
 	let showFileNames = $state(false);
 	let showSecondScheduleUpload = $state(false);
 	let selectedStaff = $state('');
@@ -33,7 +28,7 @@
 				class="file-input"
 				accept=".csv"
 				onchange={(event) => {
-					data.handleFile(event);
+					analysis.scheduleOne.handleFile(event);
 					showSecondScheduleUpload = true;
 				}}
 			/>
@@ -56,7 +51,7 @@
 					class="file-input"
 					accept=".csv"
 					onchange={(event) => {
-						data2.handleFile(event);
+						analysis.scheduleTwo.handleFile(event);
 						showFileNames = true;
 						isSecondSchedule = true;
 					}}
@@ -73,22 +68,22 @@
 	{/if}
 </div>
 
-{#if data.staffNames.length > 0}
+{#if analysis.scheduleOne.staffNames.length > 0}
 	<fieldset class="fieldset">
 		<legend class="fieldset-legend">Pick staff:</legend>
 		<select
 			bind:value={selectedStaff}
 			class="select"
 			onchange={() => {
-				data.selectedStaff = selectedStaff;
-				data2.selectedStaff = selectedStaff;
-				data.analyzeStaff();
-				data2.analyzeStaff();
+				analysis.scheduleOne.selectedStaff = selectedStaff;
+				analysis.scheduleTwo.selectedStaff = selectedStaff;
+				analysis.scheduleOne.getSchedule();
+				analysis.scheduleTwo.getSchedule();
 			}}
 		>
 			<option disabled selected>Name</option>
-			{#if data.staffNames.length > 0}
-				{#each data.staffNames as name (name)}
+			{#if analysis.scheduleOne.staffNames.length > 0}
+				{#each analysis.scheduleOne.staffNames as name (name)}
 					<option>{name}</option>
 				{/each}
 			{/if}

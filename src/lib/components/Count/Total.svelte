@@ -1,29 +1,22 @@
 <script lang="ts">
+	import { getAnalysisState } from '$lib/state/analyze.svelte';
+
 	type Props = {
-		totalShifts: number;
-		comparisonTotalShifts: number;
-		differenceDays: number;
-		weekendShifts: number;
-		nightShifts: number;
-		comparisonNightShifts: number;
-		comparisonWeekendShifts: number;
 		isComparing: boolean;
 		scheduleName: string;
 		scheduleTwoName: string;
 	};
 
-	let {
-		totalShifts = 0,
-		comparisonTotalShifts = 0,
-		differenceDays,
-		isComparing,
-		scheduleName,
-		scheduleTwoName,
-		weekendShifts,
-		nightShifts,
-		comparisonNightShifts,
-		comparisonWeekendShifts
-	}: Props = $props();
+	let { isComparing, scheduleName, scheduleTwoName }: Props = $props();
+
+	const analysis = getAnalysisState();
+	let totalShifts = $derived(analysis.scheduleOne.totalShifts);
+	let comparisonTotalShifts = $derived(analysis.scheduleTwo.totalShifts);
+	let differenceDays = $derived(comparisonTotalShifts - totalShifts);
+	let weekendShifts = $derived(analysis.scheduleOne.weekendShifts);
+	let comparisonWeekendShifts = $derived(analysis.scheduleTwo.weekendShifts);
+	let nightShifts = $derived(analysis.scheduleOne.nightShifts);
+	let comparisonNightShifts = $derived(analysis.scheduleTwo.nightShifts);
 </script>
 
 {#snippet renderWeekendNight(wkndShift: number, nightshift: number)}
@@ -79,7 +72,7 @@
 			{/if}
 
 			{#if comparisonTotalShifts !== 0}
-				<div class="text-right bg-base-200 rounded-lg card-body">
+				<div class:col-start-2={totalShifts === 0} class="text-right bg-base-200 rounded-lg card-body">
 					<div class="card-title">
 						Comparison<span class="font-light">({scheduleTwoName})</span>
 					</div>

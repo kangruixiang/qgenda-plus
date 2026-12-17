@@ -1,42 +1,35 @@
 <script lang="ts">
-	import type { TaskAnalysis } from '$lib/types';
+	import { getAnalysisState } from '$lib/state/analyze.svelte';
 
-	type Props = {
-		selectedYear: string;
-		selectedQuarter: string;
-		analysisObject: TaskAnalysis | undefined;
-		comparisonAnalysisObject: TaskAnalysis | undefined;
-	};
-
-	let {
-		selectedYear = $bindable(),
-		selectedQuarter = $bindable(),
-		analysisObject,
-		comparisonAnalysisObject
-	}: Props = $props();
-
+	const analysis = getAnalysisState();
 	let availableYears = $derived(
 		[
 			...new Set([
-				...Object.keys(analysisObject?.years ?? {}),
-				...Object.keys(comparisonAnalysisObject?.years ?? {})
+				...Object.keys(analysis?.scheduleOne?.analysisObject?.years ?? {}),
+				...Object.keys(analysis?.scheduleTwo?.analysisObject?.years ?? {})
 			])
 		].sort((a, b) => b.localeCompare(a))
+	);
+
+	const selectedYear = $derived(analysis.scheduleOne.selectedYear);
+	const selectedQuarter = $derived(analysis.scheduleOne.selectedQuarter);
+	let yearOneData = $derived(
+		analysis?.scheduleOne?.analysisObject?.years[selectedYear]?.quarters ?? {}
+	);
+	let yearTwoData = $derived(
+		analysis?.scheduleTwo?.analysisObject?.years[selectedYear]?.quarters ?? {}
 	);
 
 	let availableQuarters = $derived.by(() => {
 		if (selectedYear === 'All') return [];
 
-		const quarters = new Set([
-			...Object.keys(analysisObject?.years[selectedYear]?.quarters ?? {}),
-			...Object.keys(comparisonAnalysisObject?.years[selectedYear]?.quarters ?? {})
-		]);
+		const quarters = new Set([...Object.keys(yearOneData), ...Object.keys(yearTwoData)]);
 
 		return [...quarters].sort();
 	});
 </script>
 
-{#if analysisObject}
+{#if analysis}
 	<div class="card card-lg">
 		<div role="tablist" class="tabs tabs-lift tabs-lg">
 			<button
@@ -44,8 +37,12 @@
 				role="tab"
 				class:tab-active={selectedYear === 'All'}
 				onclick={() => {
-					selectedYear = 'All';
-					selectedQuarter = 'All';
+					analysis.scheduleOne.selectedYear = 'All';
+					analysis.scheduleOne.selectedQuarter = 'All';
+					analysis.scheduleTwo.selectedYear = 'All';
+					analysis.scheduleTwo.selectedQuarter = 'All';
+					analysis.scheduleOne.getSchedule();
+					analysis.scheduleTwo.getSchedule();
 				}}
 			>
 				All
@@ -56,8 +53,12 @@
 					class="tab text-primary"
 					class:tab-active={selectedYear === year && selectedQuarter === 'All'}
 					onclick={() => {
-						selectedYear = year;
-						selectedQuarter = 'All';
+						analysis.scheduleOne.selectedYear = year;
+						analysis.scheduleOne.selectedQuarter = 'All';
+						analysis.scheduleTwo.selectedYear = year;
+						analysis.scheduleTwo.selectedQuarter = 'All';
+						analysis.scheduleOne.getSchedule();
+						analysis.scheduleTwo.getSchedule();
 					}}
 				>
 					{year}
@@ -70,8 +71,12 @@
 							class="tab"
 							class:tab-active={selectedYear === year && selectedQuarter === quarter}
 							onclick={() => {
-								selectedYear = year;
-								selectedQuarter = quarter;
+								analysis.scheduleOne.selectedYear = year;
+								analysis.scheduleOne.selectedQuarter = quarter;
+								analysis.scheduleTwo.selectedYear = year;
+								analysis.scheduleTwo.selectedQuarter = quarter;
+								analysis.scheduleOne.getSchedule();
+								analysis.scheduleTwo.getSchedule();
 							}}
 						>
 							{quarter}

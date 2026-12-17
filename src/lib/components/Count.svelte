@@ -1,67 +1,30 @@
 <script lang="ts">
-	import { cloneAnalysis, recalculateSection } from '$lib/analyze';
+	import { getAnalysisState } from '$lib/state/analyze.svelte';
 	import { tasks } from '$lib/definitions';
-	import { type SuperCategory, type CountAnalysis } from '$lib/types';
 
 	import Total from '$lib/components/Count/Total.svelte';
 	import PieChart from '$lib/components/PieChart.svelte';
 	import FilterCategory from '$lib/components/Count/FilterCategory.svelte';
-	import { getTaskTypeData } from '$lib/utils.svelte';
 
 	type Props = {
-		analysis: CountAnalysis | undefined;
-		comparisonAnalysis?: CountAnalysis | undefined;
-		selectedYear: string;
-		selectedQuarter: string;
 		scheduleName: string;
 		scheduleTwoName: string;
 		isSecondSchedule: boolean;
-		quarterDateRange:
-			| {
-					start: string;
-					end: string;
-			  }
-			| undefined;
 	};
 
-	let {
-		analysis,
-		selectedYear,
-		selectedQuarter,
-		comparisonAnalysis,
-		scheduleName,
-		scheduleTwoName,
-		isSecondSchedule,
-		quarterDateRange
-	}: Props = $props();
+	let { scheduleName, scheduleTwoName, isSecondSchedule }: Props = $props();
 
-	let taskWeights = $state(
-		Object.fromEntries(tasks.map((task) => [task.name, task.taskType.weight]))
-	);
+	const analysis = getAnalysisState();
+	let selectedYear = $derived(analysis.scheduleOne.selectedYear);
+	let selectedQuarter = $derived(analysis.scheduleOne.selectedQuarter);
+	let quarterDateRange = $derived(analysis.scheduleOne.quarterDateRange);
 
-	let selectedSuperCategory = $state<SuperCategory>('All');
+	let taskWeights = $derived(analysis.scheduleOne.taskWeights);
+	let taskDisplayNames = $derived(analysis.scheduleOne.taskDisplayNames);
+	let taskComments = $derived(analysis.scheduleOne.taskComments);
 
-	let adjustedAnalysis = $derived.by(() => {
-		if (!analysis) return undefined;
-
-		const updated = cloneAnalysis(analysis);
-		recalculateSection(updated, taskWeights);
-
-		return updated;
-	});
-
-	let adjustedComparisonAnalysis = $derived.by(() => {
-		if (!comparisonAnalysis) return undefined;
-
-		const updated = cloneAnalysis(comparisonAnalysis);
-		recalculateSection(updated, taskWeights);
-
-		return updated;
-	});
-
-	const taskDisplayNames = Object.fromEntries(tasks.map((task) => [task.name, task.displayName]));
-
-	const taskComments = Object.fromEntries(tasks.map((task) => [task.name, task.comments]));
+	let adjustedAnalysis = $derived(analysis.scheduleOne.filteredAdjustedAnalysis);
+	let adjustedComparisonAnalysis = $derived(analysis.scheduleTwo.filteredAdjustedAnalysis);
 
 	let combinedTasks = $derived.by(() => {
 		const taskNames = new Set([
@@ -70,7 +33,7 @@
 		]);
 
 		const result = [...taskNames]
-			.sort((a, b) => taskDisplayNames[a].localeCompare(taskDisplayNames[b]))
+			.sort((a, b) => (taskDisplayNames[a] ?? a).localeCompare(taskDisplayNames[b] ?? b))
 			.map((taskName) => ({
 				taskName,
 				displayName: taskDisplayNames[taskName] ?? taskName,
@@ -82,43 +45,35 @@
 	});
 
 	const maxShift = $derived.by(() => {
-		if (!adjustedAnalysis)
-			return Math.max(
-				...Object.values(adjustedComparisonAnalysis!.byTask).map((item) => item.shift)
-			);
-		return Math.max(...Object.values(adjustedAnalysis.byTask).map((item) => item.shift));
+		const shifts = [
+			...Object.values(adjustedAnalysis?.byTask ?? {}).map((item) => item.shift),
+			...Object.values(adjustedComparisonAnalysis?.byTask ?? {}).map((item) => item.shift)
+		];
+		return shifts.length ? Math.max(...shifts) : 0;
 	});
 
 	function resetWeights() {
-		taskWeights = Object.fromEntries(tasks.map((task) => [task.name, task.taskType.weight]));
+		analysis.scheduleOne.taskWeights = Object.fromEntries(
+			tasks.map((task) => [task.name, task.taskType.weight])
+		);
+		analysis.scheduleOne.refreshAdjustedAnalysis();
 	}
 
 	let isComparing = $derived.by(() => {
-		if (!analysis || !comparisonAnalysis) return false;
-		if (!analysis.total.weightedShift || !comparisonAnalysis.total.weightedShift) return false;
+		if (!analysis?.scheduleOne?.analysisObject || !analysis?.scheduleTwo?.analysisObject)
+			return false;
+		if (
+			!analysis?.scheduleOne?.analysisObject?.total.weightedShift ||
+			!analysis?.scheduleTwo?.analysisObject?.total.weightedShift
+		)
+			return false;
 		return true;
 	});
 
-	let totalShifts = $derived(adjustedAnalysis?.total.weightedShift ?? 0);
-	let comparisonTotalShifts = $derived(adjustedComparisonAnalysis?.total?.weightedShift ?? 0);
-	let differenceDays = $derived(comparisonTotalShifts - totalShifts);
-	let weekendShifts = $derived(adjustedAnalysis?.total.weekendWeightedShift ?? 0);
-	let comparisonWeekendShifts = $derived(
-		adjustedComparisonAnalysis?.total.weekendWeightedShift ?? 0
-	);
-	let nightShifts = $derived(adjustedAnalysis?.total.nightWeightedShift ?? 0);
-	let comparisonNightShifts = $derived(adjustedComparisonAnalysis?.total.nightWeightedShift ?? 0);
-
 	// for charts
-	let taskTypeData = $derived(getTaskTypeData(analysis, selectedSuperCategory));
-	let comparisonTaskTypeData = $derived(getTaskTypeData(comparisonAnalysis, selectedSuperCategory));
+	let taskTypeData = $derived(analysis.scheduleOne.taskTypeData);
+	let comparisonTaskTypeData = $derived(analysis.scheduleTwo.taskTypeData);
 </script>
-
-<!-- {#if adjustedAnalysis}
-	<pre>
-        {JSON.stringify(adjustedAnalysis, null, 2)}
-    </pre>
-{/if} -->
 
 <div class="card card-lg">
 	{#if selectedYear !== 'All'}
@@ -137,42 +92,20 @@
 
 	{#if isSecondSchedule}
 		<div class="p-golden-lg mb-golden-xl">
-			<Total
-				{totalShifts}
-				{comparisonTotalShifts}
-				{isComparing}
-				{differenceDays}
-				{scheduleName}
-				{scheduleTwoName}
-				{weekendShifts}
-				{nightShifts}
-				{comparisonWeekendShifts}
-				{comparisonNightShifts}
-			/>
+			<Total {isComparing} {scheduleName} {scheduleTwoName} />
 
 			<div class="grid grid-cols-2 gap-golden-md mt-golden-xl p-golden-md">
 				<PieChart data={taskTypeData} {selectedYear} />
 				<PieChart data={comparisonTaskTypeData} {selectedYear} />
 			</div>
 
-			<FilterCategory bind:selectedSuperCategory />
+			<FilterCategory />
 		</div>
 	{:else}
 		<div class="grid md:grid-cols-3 gap-golden-md mt-golden-lg">
 			<div>
-				<Total
-					{totalShifts}
-					{comparisonTotalShifts}
-					{isComparing}
-					{differenceDays}
-					{scheduleName}
-					{scheduleTwoName}
-					{weekendShifts}
-					{nightShifts}
-					{comparisonWeekendShifts}
-					{comparisonNightShifts}
-				/>
-				<FilterCategory bind:selectedSuperCategory />
+				<Total {isComparing} {scheduleName} {scheduleTwoName} />
+				<FilterCategory />
 			</div>
 			<div class="col-span-2 p-golden-md">
 				<PieChart data={taskTypeData} {selectedYear} />
@@ -270,13 +203,15 @@
 						max="5"
 						step="0.5"
 						bind:value={taskWeights[taskName]}
+						onchange={() => analysis.scheduleOne.refreshAdjustedAnalysis()}
 						title="days"
 					/>
 				</div>
 
 				<div class="col-span-2 text-right pr-golden-sm whitespace-nowrap">
 					<span class="text-lg"
-						>{Math.round((item?.weightedShift ?? comparisonItem?.weightedShift) * 100) / 100}</span
+						>{Math.round((item?.weightedShift ?? comparisonItem?.weightedShift ?? 0) * 100) /
+							100}</span
 					>
 
 					<span class="text-xs font-semibold text-base-content/50">shifts</span>

@@ -1,41 +1,18 @@
 <script lang="ts">
-	import { FileHandlerState, getFilteredAnalysis } from '$lib/utils.svelte';
+	import { setAnalysisState, getAnalysisState } from '$lib/state/analyze.svelte';
 	import Count from '$lib/components/Count.svelte';
 	import Instructions from '$lib/components/Instructions.svelte';
 	import TimeSelect from '$lib/components/TimeSelect.svelte';
 	import File from '$lib/components/File.svelte';
 	import Updates from '$lib/components/Updates.svelte';
 	import Footer from '$lib/components/Footer.svelte';
-	import { getQuarterDateRange } from '$lib/analyze';
-	import ScheduleReport from '$lib/components/reports/ScheduleReport.svelte';
+	// import ScheduleReport from '$lib/components/reports/ScheduleReport.svelte';
 
-	const data = new FileHandlerState();
-	const data2 = new FileHandlerState();
+	setAnalysisState();
+	const analysis = getAnalysisState();
 	let scheduleName = $state('Schedule 1');
 	let scheduleTwoName = $state('Schedule 2');
 	let isSecondSchedule = $state(false);
-
-	let selectedYear = $state<string>('All');
-	let selectedQuarter = $state<string>('All');
-
-	// used to filter by year and quarter
-	let filteredAnalysis = $derived.by(() => {
-		const analysis = data.analysisObject;
-		if (!analysis) return;
-		return getFilteredAnalysis(analysis, selectedYear, selectedQuarter);
-	});
-
-	let filteredComparisonAnalysis = $derived.by(() => {
-		const analysis = data2.analysisObject;
-		if (!analysis) return;
-		return getFilteredAnalysis(analysis, selectedYear, selectedQuarter);
-	});
-
-	let quarterDateRange = $derived(
-		selectedYear !== 'All' && selectedQuarter !== 'All'
-			? getQuarterDateRange(data.personRows, selectedYear, selectedQuarter)
-			: undefined
-	);
 </script>
 
 <div class="flex flex-col 2xl:flex-row 2xl:h-screen 2xl:overflow-hidden gap-golden-lg">
@@ -48,42 +25,25 @@
 		<Instructions />
 		<Updates />
 		<div class="flex flex-col gap-y-4 mt-10">
-			<File
-				{data}
-				{data2}
-				bind:scheduleName
-				bind:scheduleTwoName
-				bind:isSecondSchedule
-				refreshYear={() => selectedYear === 'All'}
-			/>
+			<File bind:scheduleName bind:scheduleTwoName bind:isSecondSchedule />
 		</div>
 		<div class="2xl:block hidden mt-auto">
 			<Footer />
 		</div>
 	</div>
 	<div class="2xl:flex-1 2xl:min-w-0 2xl:h-screen 2xl:overflow-y-auto 2xl:my-golden-xl">
-		<div class="max-w-6xl mx-auto">
-			{#if data.selectedStaff}
+		<div class="max-w-6xl mx-auto h-full">
+			{#if analysis.scheduleOne.selectedStaff}
 				<div class="my-golden-xl h-12 bg-base-200 rounded-md">
-					<TimeSelect
-						bind:selectedQuarter
-						bind:selectedYear
-						analysisObject={data.analysisObject}
-						comparisonAnalysisObject={data2.analysisObject}
-					/>
+					<TimeSelect />
 				</div>
 
-				<Count
-					{quarterDateRange}
-					{selectedQuarter}
-					{selectedYear}
-					{scheduleName}
-					{scheduleTwoName}
-					{isSecondSchedule}
-					analysis={filteredAnalysis}
-					comparisonAnalysis={filteredComparisonAnalysis}
-				/>
+				<Count {scheduleName} {scheduleTwoName} {isSecondSchedule} />
 				<!-- <Heatmap {data} /> -->
+			{:else}
+				<div class="items-center justify-center h-full hidden 2xl:flex">
+					<div>Upload Schedule to Start.</div>
+				</div>
 			{/if}
 		</div>
 	</div>
